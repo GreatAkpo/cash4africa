@@ -5,6 +5,8 @@
 <head>
 
 <meta charset="UTF-8">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 
 <meta
     name="viewport"
@@ -1923,40 +1925,13 @@ body.otp-page{
 
 
 
-        <!-- TRUST DEVICE -->
 
-        <label class="otp-trust">
-
-            <input
-                type="checkbox"
-                name="trust_device"
-                checked
-            >
-
-            <span>
-                Trust this device after successful verification.
-            </span>
-
-        </label>
 
 
 
         <!-- DEMO NOTICE -->
 
-        <div class="otp-notice">
 
-            <div class="otp-notice-icon">
-                i
-            </div>
-
-            <div>
-                Demo code is pre-filled for this clickable prototype.
-                In production, verification codes should expire,
-                have attempt limits and invalidate previous codes
-                after a resend.
-            </div>
-
-        </div>
 
 
 
@@ -2041,9 +2016,8 @@ body.otp-page{
 
 
         <p>
-            Multi-factor authentication, trusted-device
-            controls, session management, rate limiting
-            and security-event auditing help protect
+            Multi-factor authentication, session management,
+            rate limiting and security-event auditing help protect
             access to your Cash4Africa wallet.
         </p>
 

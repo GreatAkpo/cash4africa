@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 
 <meta
   name="viewport"
@@ -2459,7 +2461,7 @@ and
                     id="firstName"
                     name="first_name"
                     type="text"
-                    value=""
+                    value="{{ old('first_name', $draft['first_name'] ?? '') }}"
                     required
                     autocomplete="given-name"
                 >
@@ -2478,7 +2480,7 @@ and
                     id="lastName"
                     name="last_name"
                     type="text"
-                    value=""
+                    value="{{ old('last_name', $draft['last_name'] ?? '') }}"
                     required
                     autocomplete="family-name"
                 >
@@ -2497,7 +2499,7 @@ and
                     id="email"
                     name="email"
                     type="email"
-                    value=""
+                    value="{{ old('email', $draft['email'] ?? '') }}"
                     required
                     autocomplete="email"
                 >
@@ -2516,7 +2518,7 @@ and
                     id="mobile"
                     name="mobile"
                     type="tel"
-                    value=""
+                    value="{{ old('mobile', $draft['mobile'] ?? '') }}"
                     required
                     autocomplete="tel"
                 >
@@ -2525,7 +2527,9 @@ and
 
 
 
-            <div class="c4a-field">
+            
+            <div class="c4a-field-row" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;grid-column:1/-1">
+<div class="c4a-field">
 
                 <label for="country">
                     Country of residence
@@ -2536,52 +2540,39 @@ and
                     name="country"
                     required
                 >
-
-                    <option selected>
-                        Nigeria
-                    </option>
-
-                    <option>
-                        Ghana
-                    </option>
-
-                    <option>
-                        Kenya
-                    </option>
-
-                    <option>
-                        Zambia
-                    </option>
-
-                    <option>
-                        South Africa
-                    </option>
-
-                    <option>
-                        United Kingdom
-                    </option>
-
+                    <option value="" disabled {{ old('country', $draft['country'] ?? '') === '' ? 'selected' : '' }}>Select country of residence…</option>
+                    @foreach($countries as $co)
+                    <option value="{{ $co->name }}" {{ old('country', $draft['country'] ?? '') === $co->name ? 'selected' : '' }}>{{ $co->flag_emoji }} {{ $co->name }}</option>
+                    @endforeach
                 </select>
 
             </div>
 
-
-
             <div class="c4a-field">
-                <label for="nationalId">National ID</label>
-                <input id="nationalId" name="national_id" type="text" placeholder="Enter National ID number" required autocomplete="off">
+
+                <label for="residential_address">
+                    Residential address
+                </label>
+
+                <textarea
+                    id="residential_address"
+                    name="residential_address"
+                    rows="3"
+                    placeholder="Street, city, state / province"
+                    required
+                    style="resize:vertical;min-height:88px"
+                >{{ old('residential_address', $draft['residential_address'] ?? '') }}</textarea>
+
+            </div>
             </div>
 
-            <div class="c4a-field">
-                <label for="tpin">TPIN</label>
-                <input id="tpin" name="tpin" type="text" placeholder="Enter Taxpayer Identification Number" required autocomplete="off">
-            </div>
 
-            <div class="c4a-field" style="grid-column:1/-1">
-                <label for="residentialAddress">Residential address</label>
-                <input id="residentialAddress" name="residential_address" type="text" placeholder="Enter full residential address" required autocomplete="street-address">
-                <small style="display:block;margin-top:7px;color:#6d786f">Required to create and activate a Cash4Africa wallet.</small>
-            </div>
+
+            
+
+            
+
+            
 
             <div class="c4a-field">
 
@@ -2592,13 +2583,15 @@ and
                 <select
                     id="accountType"
                     name="account_type"
-                >
+                    required
+                ><option value="" disabled {{ old('account_type', $draft['account_type'] ?? '') === '' ? 'selected' : '' }}>Select account type…</option>
 
-                    <option selected>
+
+                    <option {{ old('account_type', $draft['account_type'] ?? '') === 'Personal' ? 'selected' : '' }}>
                         Personal
                     </option>
 
-                    <option>
+                    <option {{ old('account_type', $draft['account_type'] ?? '') === 'Business / Merchant' ? 'selected' : '' }}>
                         Business / Merchant
                     </option>
 
@@ -2608,68 +2601,17 @@ and
 
 
 
-            <div class="c4a-field">
-
-                <label for="currency">
-                    Preferred currency
-                </label>
-
-                <select
-                    id="currency"
-                    name="currency"
-                >
-
-                    <option selected value="NGN">
-                        NGN — Nigerian Naira
-                    </option>
-
-                    <option value="USD">
-                        USD — US Dollar
-                    </option>
-
-                    <option value="GBP">
-                        GBP — British Pound
-                    </option>
-
-                    <option value="EUR">
-                        EUR — Euro
-                    </option>
-
-                    <option value="GHS">
-                        GHS — Ghana Cedi
-                    </option>
-
-                    <option value="ZMW">
-                        ZMW — Zambian Kwacha
-                    </option>
-
-                </select>
-
-            </div>
+            
 
 
 
-            <div class="c4a-field">
-
-                <label for="referral">
-                    Referral code
-                    <span style="color:#929a94">
-                        (optional)
-                    </span>
-                </label>
-
-                <input
-                    id="referral"
-                    name="referral"
-                    type="text"
-                    placeholder="Optional"
-                >
-
-            </div>
+            
 
 
 
-            <div class="c4a-field c4a-password-field">
+            
+            <div class="c4a-field-row" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;grid-column:1/-1">
+<div class="c4a-field c4a-password-field">
 
                 <label for="password">
                     Create password
@@ -2699,6 +2641,38 @@ and
 
             </div>
 
+            <div class="c4a-field c4a-password-field">
+
+                <label for="password_confirmation">
+                    Confirm password
+                </label>
+
+                <div class="c4a-password-wrap">
+
+                    <input
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        type="password"
+                        required
+                        autocomplete="new-password"
+                        oninput="checkPasswordMatch()"
+                    >
+
+                    <button
+                        type="button"
+                        class="c4a-password-toggle"
+                        id="confirmToggle"
+                    >
+                        Show
+                    </button>
+
+                </div>
+
+                <small id="pw-match-msg" style="display:none;margin-top:6px;color:#d50b0b">Passwords do not match</small>
+
+            </div>
+            </div>
+
 
         </div>
 
@@ -2711,6 +2685,7 @@ and
             <input
                 type="checkbox"
                 name="terms"
+               
                 required
             >
 
@@ -2733,7 +2708,7 @@ and
                 class="c4a-submit"
                 id="submitButton"
             >
-                Verify email & mobile →
+                Next →
             </button>
 
 
@@ -2741,7 +2716,7 @@ and
 
                 Already registered?
 
-                <a href="login.php">
+                <a href="/login">
                     Login
                 </a>
 
@@ -2788,63 +2763,7 @@ and
 
 
 
-    <!-- WALLET PREVIEW -->
 
-    <div class="c4a-wallet-card">
-
-
-        <div class="c4a-wallet-top">
-
-            <div class="c4a-wallet-label">
-                Available balance
-            </div>
-
-
-            <img
-                src="assets/img/cash4africa-logo.png"
-                alt="Cash4Africa"
-                class="c4a-wallet-logo"
-            >
-
-        </div>
-
-
-
-        <div
-            class="c4a-balance"
-            id="animatedBalance"
-        >
-            ₦ 0.00
-        </div>
-
-
-        <div class="c4a-usd">
-            ≈ $1,620.45 USD
-        </div>
-
-
-
-        <div class="c4a-wallet-actions">
-
-            <div class="c4a-wallet-action">
-                <span>↗</span>
-                Send
-            </div>
-
-            <div class="c4a-wallet-action">
-                <span>↓</span>
-                Receive
-            </div>
-
-            <div class="c4a-wallet-action">
-                <span>⇄</span>
-                Exchange
-            </div>
-
-        </div>
-
-
-    </div>
 
 
 
@@ -2930,46 +2849,19 @@ and
 
 (function(){
 
-    const password =
-        document.getElementById(
-            "password"
-        );
-
-    const toggle =
-        document.getElementById(
-            "passwordToggle"
-        );
-
-
-    if(
-        password &&
-        toggle
-    ){
-
-        toggle.addEventListener(
-            "click",
-            function(){
-
-                const hidden =
-                    password.type ===
-                    "password";
-
-
-                password.type =
-                    hidden
-                    ? "text"
-                    : "password";
-
-
-                toggle.textContent =
-                    hidden
-                    ? "Hide"
-                    : "Show";
-
-            }
-        );
-
+    function wireToggle(inputId, btnId) {
+        var inp = document.getElementById(inputId);
+        var btn = document.getElementById(btnId);
+        if (!inp || !btn) return;
+        btn.addEventListener('click', function(){
+            var showing = inp.type === 'text';
+            inp.type = showing ? 'password' : 'text';
+            btn.textContent = showing ? 'Show' : 'Hide';
+        });
     }
+
+    wireToggle('password', 'passwordToggle');
+    wireToggle('password_confirmation', 'confirmToggle');
 
 })();
 
@@ -3213,5 +3105,21 @@ and
 </script>
 
 
+
+<script>
+function checkPasswordMatch() {
+    var pw  = document.getElementById('password');
+    var cpw = document.getElementById('password_confirmation');
+    var msg = document.getElementById('pw-match-msg');
+    if (cpw.value.length === 0) { msg.style.display='none'; return; }
+    if (pw.value !== cpw.value) {
+        msg.style.display = 'block';
+        cpw.setCustomValidity('Passwords do not match');
+    } else {
+        msg.style.display = 'none';
+        cpw.setCustomValidity('');
+    }
+}
+</script>
 </body>
 </html>

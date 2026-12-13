@@ -4,11 +4,14 @@ use App\Http\Controllers\Controller;
 use App\Helpers\C4A;
 use App\Models\{User,Customer};
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class SignupController extends Controller {
     public function show() {
-        return view('auth.signup');
+        $countries = DB::table('countries')->where('active',1)->orderBy('sort_order')->get();
+        $draft = session('signup_draft', []);
+        return view('auth.signup', compact('countries', 'draft'));
     }
     public function store(Request $request) {
         $data = $request->validate([
@@ -17,13 +20,16 @@ class SignupController extends Controller {
             'email'               => 'required|email|unique:users,email',
             'mobile'              => 'required|string|max:40',
             'country'             => 'required|string',
-            'national_id'         => 'required|string|max:100',
-            'tpin'                => 'required|string|max:100',
             'residential_address' => 'required|string|max:255',
-            'password'            => 'required|min:8',
+            'password'            => 'required|min:8|confirmed',
+            'account_type'        => 'required|string',
             'terms'               => 'accepted',
         ]);
         $acct = $request->input('account_type') === 'Business / Merchant' ? 'business' : 'personal';
+        $countryRecord = DB::table('countries')->where('name', $data['country'])->first();
+        $currency = $countryRecord?->currency_code ?? 'ZMW';
+        $cc       = $countryRecord?->iso2 ?? 'ZM';
+
         $user = User::create([
             'email'         => strtolower($data['email']),
             'password_hash' => Hash::make($data['password']),
@@ -39,13 +45,20 @@ class SignupController extends Controller {
             'email'                => strtolower($data['email']),
             'phone'                => $data['mobile'],
             'country_code'         => $cc,
-            'national_id'          => $data['national_id'],
-            'tpin'                 => $data['tpin'],
             'residential_address'  => $data['residential_address'],
             'account_type'         => $acct,
             'registration_status'  => 'registered',
         ]);
         $otp = C4A::genOtp();
+        session(['signup_draft' => [
+            'first_name'          => $data['first_name'],
+            'last_name'           => $data['last_name'],
+            'email'               => $data['email'],
+            'mobile'              => $data['mobile'],
+            'country'             => $data['country'],
+            'residential_address' => $data['residential_address'],
+            'account_type'        => $request->input('account_type',''),
+        ]]);
         session([
             'otp_pending' => [
                 'mode'               => 'signup',
@@ -54,7 +67,7 @@ class SignupController extends Controller {
                 'email'              => $user->email,
                 'first_name'         => $customer->first_name,
                 'last_name'          => $customer->last_name,
-                'currency'           => $request->input('currency','NGN'),
+                'currency'           => $request->input('currency','ZMW'),
                 'customer_reference' => $cref,
                 'otp'                => $otp,
                 'expires'            => now()->addMinutes(10)->timestamp,

@@ -4,6 +4,8 @@
 <head>
 
 <meta charset="UTF-8">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 
 <meta
     name="viewport"
@@ -2255,11 +2257,12 @@ body.kyc-page{
   @if($errors->any())<div style="background:#fff0f0;border:1px solid #f5c2c7;border-radius:12px;padding:14px 18px;margin:16px 0;color:#842029">@foreach($errors->all() as $e)<p style="margin:4px 0">⚠ {{ $e }}</p>@endforeach</div>@endif
 <form
     action="/kyc/process"
-    method="post">@csrf
+    method="post"
     class="kyc-form"
     id="kycForm"
     enctype="multipart/form-data"
 >
+@csrf
 
 
         <div class="kyc-form-grid">
@@ -2289,7 +2292,7 @@ body.kyc-page{
                     id="firstName"
                     name="first_name"
                     type="text"
-                    value="Charles"
+                    value="{{ old('first_name', $customer->first_name ?? '') }}"
                     required
                     autocomplete="given-name"
                 >
@@ -2308,7 +2311,7 @@ body.kyc-page{
                     id="lastName"
                     name="last_name"
                     type="text"
-                    value="Luper"
+                    value="{{ old('last_name', $customer->last_name ?? '') }}"
                     required
                     autocomplete="family-name"
                 >
@@ -2327,7 +2330,7 @@ body.kyc-page{
                     id="dob"
                     name="date_of_birth"
                     type="date"
-                    value="1983-02-14"
+                    value="{{ old('date_of_birth') }}"
                     required
                 >
 
@@ -2346,25 +2349,15 @@ body.kyc-page{
                     name="nationality"
                     required
                 >
-
-                    <option selected>
-                        Nigerian
-                    </option>
-
-                    <option>
-                        Ghanaian
-                    </option>
-
-                    <option>Canadian</option>
-
-                    <option>
-                        Zambian
-                    </option>
-
-                    <option>
-                        South African
-                    </option>
-
+                    <option value="" disabled {{ old('nationality') ? '' : 'selected' }}>Select nationality…</option>
+                    <option {{ old('nationality')=='Zambian'?'selected':'' }}>Zambian</option>
+                    <option {{ old('nationality')=='Nigerian'?'selected':'' }}>Nigerian</option>
+                    <option {{ old('nationality')=='Ghanaian'?'selected':'' }}>Ghanaian</option>
+                    <option {{ old('nationality')=='South African'?'selected':'' }}>South African</option>
+                    <option {{ old('nationality')=='Kenyan'?'selected':'' }}>Kenyan</option>
+                    <option {{ old('nationality')=='Ugandan'?'selected':'' }}>Ugandan</option>
+                    <option {{ old('nationality')=='Tanzanian'?'selected':'' }}>Tanzanian</option>
+                    <option {{ old('nationality')=='Other'?'selected':'' }}>Other</option>
                 </select>
 
             </div>
@@ -2381,7 +2374,7 @@ body.kyc-page{
                     id="address"
                     name="address"
                     type="text"
-                    value="Gboko, Benue State, Nigeria"
+                    value="{{ old('address', $customer->residential_address ?? '') }}"
                     required
                     autocomplete="street-address"
                 >
@@ -2416,21 +2409,12 @@ body.kyc-page{
                     required
                 >
 
-                    <option selected>
-                        National ID / NIN
-                    </option>
-
-                    <option>
-                        PassportProvincial Photo Card
-                    </option>
-
-                    <option>
-                        Ghana card
-                    </option>
-
-                    <option>
-                        NRC
-                    </option>
+                    <option value="" disabled {{ old('id_type') ? '' : 'selected' }}>Select ID type…</option>
+                    <option {{ old('id_type')=='National ID / NIN'?'selected':'' }}>National ID / NIN</option>
+                    <option {{ old('id_type')=='Passport'?'selected':'' }}>Passport</option>
+                    <option {{ old('id_type')=='Ghana Card'?'selected':'' }}>Ghana Card</option>
+                    <option {{ old('id_type')=='NRC'?'selected':'' }}>NRC</option>
+                    <option {{ old('id_type')=='Driver's Licence'?'selected':'' }}>Driver's Licence</option>
 
                 </select>
 
@@ -2448,18 +2432,13 @@ body.kyc-page{
                     id="idNumber"
                     name="id_number"
                     type="text"
-                    value="NIN-12345678901"
+                    value="{{ old('id_number') }}"
                     required
                 >
 
             </div>
 
 
-
-            <div class="kyc-field">
-                <label for="tpin">TPIN</label>
-                <input id="tpin" name="tpin" type="text" placeholder="Enter Taxpayer Identification Number" required>
-            </div>
 
             <!-- FINANCIAL PROFILE -->
 
@@ -2485,7 +2464,7 @@ body.kyc-page{
                     id="occupation"
                     name="occupation"
                     type="text"
-                    value="Technology services"
+                    value="{{ old('occupation') }}"
                 >
 
             </div>
@@ -2502,7 +2481,7 @@ body.kyc-page{
                     id="taxReference"
                     name="tax_reference"
                     type="text"
-                    value="TIN-8849201"
+                    value="{{ old('tax_reference') }}"
                 >
 
             </div>
@@ -2518,15 +2497,11 @@ body.kyc-page{
                 <select
                     id="sourceFunds"
                     name="source_of_funds"
+                    required
                 >
-
-                    <option>
-                        Employment / salary
-                    </option>
-
-                    <option selected>
-                        Business income
-                    </option>
+                    <option value="" disabled {{ old('source_of_funds') ? '' : 'selected' }}>Select source of funds…</option>
+                    <option {{ old('source_of_funds')=='Employment / salary'?'selected':'' }}>Employment / salary</option>
+                    <option {{ old('source_of_funds')=='Business income'?'selected':'' }}>Business income</option>
 
                     <option>
                         Investments
@@ -2555,11 +2530,10 @@ body.kyc-page{
                 <select
                     id="walletPurpose"
                     name="wallet_purpose"
+                    required
                 >
-
-                    <option selected>
-                        Transfers & payments
-                    </option>
+                    <option value="" disabled {{ old('wallet_purpose') ? '' : 'selected' }}>Select purpose…</option>
+                    <option {{ old('wallet_purpose')=='Transfers & payments'?'selected':'' }}>Transfers & payments</option>
 
                     <option>
                         Online shopping
@@ -2634,17 +2608,6 @@ body.kyc-page{
             </div>
 
 
-
-            <div class="kyc-field">
-                <label>TPIN document</label>
-                <div class="kyc-upload">
-                    <input type="file" name="tpin_document" required accept=".jpg,.jpeg,.png,.pdf">
-                    <div class="kyc-upload-content">
-                        <div class="kyc-upload-icon">🧾</div>
-                        <div class="kyc-upload-text"><strong>Upload TPIN document</strong><small>JPG, PNG or PDF. Clear and readable document.</small></div>
-                    </div>
-                </div>
-            </div>
 
             <div class="kyc-field">
 
