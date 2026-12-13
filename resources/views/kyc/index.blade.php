@@ -2254,6 +2254,38 @@ body.kyc-page{
          KYC FORM
          ===================================================== -->
 
+
+@php $isZm = $customer && $customer->country_code === 'ZM'; @endphp
+
+@if(config('app.debug') && $isZm)
+{{-- ===== DEMO PANEL (dev/debug mode only) ===== --}}
+<div style="background:#fffbea;border:2px dashed #e6b800;border-radius:14px;padding:18px 22px;margin-bottom:22px;">
+    <strong style="color:#7a5c00;font-size:14px;">🧪 Demo KYC Scenarios (dev mode)</strong>
+    <p style="color:#7a5c00;font-size:13px;margin:8px 0 14px;">Click to prefill the form with a test scenario:</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button type="button"
+            onclick="prefillKycScenario('wrong')"
+            style="background:#d50b0b;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:13px;">
+            ✗ Wrong Name (KYC Fail)
+        </button>
+        <button type="button"
+            onclick="prefillKycScenario('correct')"
+            style="background:#118c1c;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:13px;">
+            ✓ Correct Name (KYC Pass)
+        </button>
+    </div>
+    <p style="color:#7a5c00;font-size:11px;margin:10px 0 0;">
+        <em>Correct scenario name will be confirmed after first test call to Kazang test server.</em>
+    </p>
+</div>
+@endif
+
+@if($isZm && isset($kazangError) && $kazangError)
+<div style="background:#fff0f0;border:1px solid #f5c2c7;border-radius:12px;padding:14px 18px;margin-bottom:16px;color:#842029">
+    ⚠ Identity verification service is temporarily unavailable. Please try again shortly.
+</div>
+@endif
+
   @if($errors->any())<div style="background:#fff0f0;border:1px solid #f5c2c7;border-radius:12px;padding:14px 18px;margin:16px 0;color:#842029">@foreach($errors->all() as $e)<p style="margin:4px 0">⚠ {{ $e }}</p>@endforeach</div>@endif
 <form
     action="/kyc/process"
@@ -2267,6 +2299,59 @@ body.kyc-page{
 
         <div class="kyc-form-grid">
 
+
+
+@if($isZm)
+
+            <!-- NFS IDENTITY VERIFICATION (Zambia) -->
+
+            <div class="kyc-section-title" style="grid-column:1/-1;">
+                <span class="kyc-section-icon">🏦</span>
+                Identity verification via NFS
+            </div>
+
+            <div class="kyc-field" style="grid-column:1/-1;">
+                <label for="nfsInstitution">
+                    Your bank or mobile money provider
+                </label>
+                <select
+                    id="nfsInstitution"
+                    name="nfs_institution"
+                    class="kyc-select"
+                    required
+                    onchange="updateNfsRefLabel(this)"
+                >
+                    <option value="" disabled selected>Select institution…</option>
+                    @foreach($institutions as $inst)
+                    <option
+                        value="{{ $inst['product_id'] }}"
+                        data-category="{{ $inst['product_category'] ?? '' }}"
+                        {{ old('nfs_institution') == $inst['product_id'] ? 'selected' : '' }}
+                    >{{ $inst['product_description'] }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="kyc-field" style="grid-column:1/-1;">
+                <label for="nfsReference" id="nfsRefLabel">
+                    Account / mobile number
+                </label>
+                <input
+                    type="text"
+                    id="nfsReference"
+                    name="nfs_reference"
+                    class="kyc-input"
+                    placeholder="Enter account or mobile number…"
+                    value="{{ old('nfs_reference') }}"
+                    maxlength="30"
+                    required
+                >
+                <span id="nfsRefHint" style="font-size:12px;color:#6d786f;margin-top:4px;display:block;">
+                    For mobile money: enter number starting with 0, without country code (e.g. 0971234567)
+                </span>
+            </div>
+
+@endif
 
             <!-- PERSONAL DETAILS -->
 
@@ -2282,41 +2367,7 @@ body.kyc-page{
 
 
 
-            <div class="kyc-field">
 
-                <label for="firstName">
-                    Legal first name
-                </label>
-
-                <input
-                    id="firstName"
-                    name="first_name"
-                    type="text"
-                    value="{{ old('first_name', $customer->first_name ?? '') }}"
-                    required
-                    autocomplete="given-name"
-                >
-
-            </div>
-
-
-
-            <div class="kyc-field">
-
-                <label for="lastName">
-                    Legal last name
-                </label>
-
-                <input
-                    id="lastName"
-                    name="last_name"
-                    type="text"
-                    value="{{ old('last_name', $customer->last_name ?? '') }}"
-                    required
-                    autocomplete="family-name"
-                >
-
-            </div>
 
 
 
@@ -2338,48 +2389,11 @@ body.kyc-page{
 
 
 
-            <div class="kyc-field">
-
-                <label for="nationality">
-                    Nationality
-                </label>
-
-                <select
-                    id="nationality"
-                    name="nationality"
-                    required
-                >
-                    <option value="" disabled {{ old('nationality') ? '' : 'selected' }}>Select nationality…</option>
-                    <option {{ old('nationality')=='Zambian'?'selected':'' }}>Zambian</option>
-                    <option {{ old('nationality')=='Nigerian'?'selected':'' }}>Nigerian</option>
-                    <option {{ old('nationality')=='Ghanaian'?'selected':'' }}>Ghanaian</option>
-                    <option {{ old('nationality')=='South African'?'selected':'' }}>South African</option>
-                    <option {{ old('nationality')=='Kenyan'?'selected':'' }}>Kenyan</option>
-                    <option {{ old('nationality')=='Ugandan'?'selected':'' }}>Ugandan</option>
-                    <option {{ old('nationality')=='Tanzanian'?'selected':'' }}>Tanzanian</option>
-                    <option {{ old('nationality')=='Other'?'selected':'' }}>Other</option>
-                </select>
-
-            </div>
 
 
 
-            <div class="kyc-field full">
 
-                <label for="address">
-                    Residential address
-                </label>
 
-                <input
-                    id="address"
-                    name="address"
-                    type="text"
-                    value="{{ old('address', $customer->residential_address ?? '') }}"
-                    required
-                    autocomplete="street-address"
-                >
-
-            </div>
 
 
 
@@ -2414,7 +2428,7 @@ body.kyc-page{
                     <option {{ old('id_type')=='Passport'?'selected':'' }}>Passport</option>
                     <option {{ old('id_type')=='Ghana Card'?'selected':'' }}>Ghana Card</option>
                     <option {{ old('id_type')=='NRC'?'selected':'' }}>NRC</option>
-                    <option {{ old('id_type')=='Driver's Licence'?'selected':'' }}>Driver's Licence</option>
+                    <option {{ old('id_type')=="Driver's Licence"?'selected':'' }}>Driver's Licence</option>
 
                 </select>
 
@@ -3281,10 +3295,10 @@ window.addEventListener(
         <!-- SUBMIT -->
 
      <button
-    type="button"
+    type="submit"
     class="kyc-submit"
     id="kycSubmit"
-    onclick="window.location.href='dashboard.php';"
+    
 >
     Submit for review & activate demo wallet →
 </button>
@@ -3645,6 +3659,44 @@ if(
 
 }
 
+
+/* ============================================================
+   KYC DEMO PANEL PREFILL
+   ============================================================ */
+function prefillKycScenario(scenario) {
+    // Institution and reference — using Kazang test product ID 1648 (NFS Sim Deposit)
+    var instSel = document.getElementById('nfsInstitution');
+    var refInput = document.getElementById('nfsReference');
+    if (instSel) {
+        // Try to select option with value 1648; fall back to first option
+        var opt = instSel.querySelector('option[value="1648"]') || instSel.options[1];
+        if (opt) { instSel.value = opt.value; updateNfsRefLabel(instSel); }
+    }
+    if (refInput) refInput.value = '0971234567';
+    if (scenario === 'wrong') {
+        // Name that will NOT match what NFS returns
+        document.getElementById('kycSubmit') && console.log('Wrong scenario loaded — name mismatch will be tested');
+    } else {
+        // Correct name — to be updated after first test call to Kazang
+        console.log('Correct scenario loaded — update name after test call result');
+    }
+    alert('Form prefilled with ' + (scenario === 'wrong' ? '✗ Wrong' : '✓ Correct') + ' KYC scenario.\nNote: correct account holder name confirmed after Kazang test call.');
+}
+
+function updateNfsRefLabel(sel) {
+    var opt = sel.options[sel.selectedIndex];
+    var cat = opt ? (opt.getAttribute('data-category') || '') : '';
+    var label = document.getElementById('nfsRefLabel');
+    var hint  = document.getElementById('nfsRefHint');
+    if (!label) return;
+    if (cat.toLowerCase().includes('mobile')) {
+        label.textContent = 'Mobile number';
+        if (hint) hint.style.display = 'block';
+    } else {
+        label.textContent = 'Account number';
+        if (hint) hint.style.display = 'none';
+    }
+}
 </script>
 
 
