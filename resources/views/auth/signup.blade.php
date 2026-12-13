@@ -2704,11 +2704,6 @@ and
 
 
 
-        <div style="margin:18px 0;padding:16px;border:1px solid #d8e3d9;border-radius:16px;background:#f4faf3">
-            <strong>Wallet funding options</strong>
-            <p style="margin:7px 0 0;color:#6d786f">After account verification, fund your wallet through Bank transfer, Mobile money, Kazang or authorized Cash4Africa Agents.</p>
-        </div>
-
         <!-- TERMS -->
 
         <label class="c4a-terms">
