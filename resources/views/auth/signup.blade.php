@@ -870,6 +870,10 @@ body.c4a-page a {
     grid-column: 1 / -1;
 }
 
+.c4a-field-row .c4a-password-field {
+    grid-column: auto;
+}
+
 
 .c4a-password-wrap {
     position: relative;
