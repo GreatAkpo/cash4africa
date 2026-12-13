@@ -1878,7 +1878,6 @@ body.otp-page{
 
     <!-- VERIFICATION FORM -->
 
-    @csrf
         @if($errors->any())
         <div style="background:#fff0f0;border:1px solid #f5c2c7;border-radius:12px;padding:14px 18px;margin-bottom:16px;color:#842029;text-align:center">
             @foreach($errors->all() as $e)⚠ {{ $e }}<br>@endforeach
@@ -1896,13 +1895,14 @@ body.otp-page{
         class="otp-form"
         id="otpForm"
     >
+    @csrf
 
 
         <label
             for="verificationCode"
             class="otp-label"
         >
-            6-digit verification code
+            Input 6-digit verification code
         </label>
 
 
