@@ -2626,7 +2626,9 @@ and
                         type="password"
                         value=""
                         required
+                        minlength="8"
                         autocomplete="new-password"
+                        oninput="checkPasswordStrength()"
                     >
 
                     <button
@@ -2637,6 +2639,18 @@ and
                         Show
                     </button>
 
+                </div>
+
+                <div id="pw-reqs" style="margin-top:8px;font-size:12px;color:#6d786f">
+                    <span id="req-len" style="display:flex;align-items:center;gap:5px">
+                        <span id="req-len-icon">○</span> At least 8 characters
+                    </span>
+                    <span id="req-upper" style="display:flex;align-items:center;gap:5px;margin-top:3px">
+                        <span id="req-upper-icon">○</span> One uppercase letter
+                    </span>
+                    <span id="req-num" style="display:flex;align-items:center;gap:5px;margin-top:3px">
+                        <span id="req-num-icon">○</span> One number
+                    </span>
                 </div>
 
             </div>
@@ -3107,6 +3121,27 @@ and
 
 
 <script>
+function checkPasswordStrength() {
+    var pw  = document.getElementById('password').value;
+    var len   = pw.length >= 8;
+    var upper = /[A-Z]/.test(pw);
+    var num   = /[0-9]/.test(pw);
+
+    function setReq(id, iconId, met) {
+        document.getElementById(iconId).textContent = met ? '✓' : '○';
+        document.getElementById(id).style.color = met ? '#118c1c' : '#6d786f';
+    }
+    setReq('req-len',   'req-len-icon',   len);
+    setReq('req-upper', 'req-upper-icon', upper);
+    setReq('req-num',   'req-num-icon',   num);
+
+    var valid = len && upper && num;
+    document.getElementById('password').setCustomValidity(
+        valid ? '' : 'Password must be at least 8 characters with one uppercase letter and one number.'
+    );
+    checkPasswordMatch();
+}
+
 function checkPasswordMatch() {
     var pw  = document.getElementById('password');
     var cpw = document.getElementById('password_confirmation');

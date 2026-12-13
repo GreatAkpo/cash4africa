@@ -23,7 +23,7 @@ class SignupController extends Controller {
             'country'             => 'required|string',
             'residential_address' => 'required|string|max:255',
             'account_type'        => 'required|string',
-            'password'            => 'required|min:8|confirmed',
+            'password'            => ['required','confirmed','min:8','regex:/[A-Z]/','regex:/[0-9]/'],
             'terms'               => 'accepted',
         ]);
 
