@@ -2550,7 +2550,7 @@ body.kyc-page{
 
             <div class="kyc-field">
 
-                <label>
+                <label id="govIdFieldLabel">
                     National ID document
                 </label>
 
@@ -3534,10 +3534,11 @@ function prefillKycScenario(scenario) {
 }
 
 function updateGovIdLabel(sel) {
-    var lbl = document.getElementById('govIdUploadLabel');
-    if (!lbl) return;
     var val = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].value : '';
-    lbl.textContent = val ? 'Upload ' + val : 'Upload National ID';
+    var lbl = document.getElementById('govIdUploadLabel');
+    var fieldLbl = document.getElementById('govIdFieldLabel');
+    if (lbl) lbl.textContent = val ? 'Upload ' + val : 'Upload National ID';
+    if (fieldLbl) fieldLbl.textContent = val ? val : 'National ID document';
 }
 // Repopulate label after validation error
 (function() {
