@@ -3081,7 +3081,6 @@ body.kyc-page{
             <input
                 type="checkbox"
                 name="consent"
-                checked
                 required
             >
 
