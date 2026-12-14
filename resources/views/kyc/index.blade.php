@@ -2558,8 +2558,10 @@ body.kyc-page{
                     <input
                         type="file"
                         name="government_id"
+                        id="govIdInput"
                         required
                         accept=".jpg,.jpeg,.png,.pdf"
+                        onchange="checkFileSize(this)"
                     >
 
                     <div class="kyc-upload-content">
@@ -2575,7 +2577,7 @@ body.kyc-page{
                             </strong>
 
                             <small>
-                                JPG, PNG or PDF.
+                                JPG, PNG or PDF &mdash; max 5 MB.
                                 Clear and readable document.
                             </small>
 
@@ -2600,8 +2602,10 @@ body.kyc-page{
                     <input
                         type="file"
                         name="proof_address"
+                        id="proofAddrInput"
                         required
                         accept=".jpg,.jpeg,.png,.pdf"
+                        onchange="checkFileSize(this)"
                     >
 
                     <div class="kyc-upload-content">
@@ -2617,8 +2621,7 @@ body.kyc-page{
                             </strong>
 
                             <small>
-                                Utility bill, bank statement
-                                or accepted document.
+                                Utility bill, bank statement or accepted document &mdash; max 5 MB.
                             </small>
 
                         </div>
@@ -3479,6 +3482,14 @@ function prefillKycScenario(scenario) {
         alert('✗ Wrong KYC scenario loaded.\nNFS Simulator will return "Daisy Nosiku Mombotwa".\nIf your registered name is different, the name check will fail (as expected).');
     } else {
         alert('✓ Correct KYC scenario loaded.\nNFS Simulator returns "Daisy Nosiku Mombotwa" for any number.\nThis will only PASS if your account was registered under that exact name.');
+    }
+}
+
+function checkFileSize(input) {
+    const maxBytes = 5 * 1024 * 1024; // 5 MB
+    if (input.files && input.files[0] && input.files[0].size > maxBytes) {
+        alert('File is too large. Maximum allowed size is 5 MB. Please choose a smaller file.');
+        input.value = '';
     }
 }
 
