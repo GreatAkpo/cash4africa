@@ -2348,21 +2348,18 @@ body.kyc-page{
 
             <div class="kyc-field" style="grid-column:1/-1;">
                 <label for="nfsReference" id="nfsRefLabel">
-                    Account / mobile number
+                    Mobile Number/Account Number
                 </label>
                 <input
                     type="text"
                     id="nfsReference"
                     name="nfs_reference"
                     class="kyc-input"
-                    placeholder="Enter account or mobile number…"
+                    placeholder="Enter mobile or account number…"
                     value="{{ old('nfs_reference') }}"
                     maxlength="30"
                     required
                 >
-                <span id="nfsRefHint" style="font-size:12px;color:#6d786f;margin-top:4px;display:block;">
-                    For mobile money: enter number starting with 0, without country code (e.g. 0971234567)
-                </span>
             </div>
 
 @endif
