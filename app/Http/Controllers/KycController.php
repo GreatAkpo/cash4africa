@@ -138,9 +138,9 @@ class KycController extends Controller {
             }
         }
 
-        // ── Liveness check: frame1 vs frame2, frame2 vs frame3 ──
+        // ── Liveness check: both challenge frames must match the frontal photo ──
         $livenessError = null;
-        foreach ([[$selfieB64, $selfie2B64], [$selfie2B64, $selfie3B64]] as [$imgA, $imgB]) {
+        foreach ([[$selfieB64, $selfie2B64], [$selfieB64, $selfie3B64]] as [$imgA, $imgB]) {
             if (!$imgA || !$imgB || $livenessError) continue;
             try {
                 $lvResp = Http::timeout(30)->post(config('services.face.url') . '/api/compare', [

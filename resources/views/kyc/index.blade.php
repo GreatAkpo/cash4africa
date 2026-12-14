@@ -2683,7 +2683,7 @@ body.kyc-page{
                            <!-- waiting for face -->
                            <div id="challengeWaiting" style="display:flex;align-items:center;gap:8px;color:#fff;font-size:0.85rem;">
                                <span style="font-size:1.1rem;">&#128100;</span>
-                               Position your face inside the oval
+                               <span id="alignText">Position your face inside the oval</span>
                            </div>
                            <!-- active challenge pill -->
                            <div id="challengePill" style="display:none;align-items:center;gap:10px;">
@@ -2693,10 +2693,6 @@ body.kyc-page{
                            <!-- capturing -->
                            <div id="challengeCapturing" style="display:none;align-items:center;gap:8px;color:#22C55E;font-weight:600;font-size:0.9rem;">
                                <span>&#10003;</span> Verifying&hellip;
-                           </div>
-                           <!-- returning to neutral -->
-                           <div id="challengeReturning" style="display:none;align-items:center;gap:8px;color:#FCD34D;font-size:0.88rem;">
-                               <span style="font-size:1rem;">&#128100;</span> Now look straight at the camera
                            </div>
                        </div>
                    </div>
@@ -2758,8 +2754,14 @@ body.kyc-page{
            let faceMeshInst  = null;
            let livenessFAF   = null;
 
-           // State machine: idle | loading | waiting | challenge | returning | capturing | done
+           // State machine: idle | loading | waiting (aligning) | challenge | capturing | done
            let lState    = 'idle';
+
+           // Frontal alignment: photo is taken after STABLE_NEEDED consecutive aligned frames
+           const STABLE_NEEDED = 12;
+           let stableFrames = 0;
+           let lastNose     = null;
+           let frontalFrame = null;
            let challenge = null;   // 'blink' | 'turn_left' | 'turn_right'
 
            // Blink detection
@@ -2792,12 +2794,10 @@ body.kyc-page{
                const waiting   = document.getElementById('challengeWaiting');
                const pill      = document.getElementById('challengePill');
                const capturing = document.getElementById('challengeCapturing');
-               const returning = document.getElementById('challengeReturning');
                const hideAll   = () => {
                    if (waiting)   waiting.style.display   = 'none';
                    if (pill)      pill.style.display      = 'none';
                    if (capturing) capturing.style.display = 'none';
-                   if (returning) returning.style.display = 'none';
                };
                switch (state) {
                    case 'idle':
@@ -2816,11 +2816,6 @@ body.kyc-page{
                        hideAll();
                        if (pill) pill.style.display = 'flex';
                        if (msg) document.getElementById('challengeText').textContent = msg;
-                       break;
-                   case 'returning':
-                       document.getElementById('selfieActive').style.display = 'block';
-                       hideAll();
-                       if (returning) returning.style.display = 'flex';
                        break;
                    case 'capturing':
                        document.getElementById('selfieActive').style.display = 'block';
@@ -2904,20 +2899,46 @@ body.kyc-page{
                livenessFAF = requestAnimationFrame(startFaceLoop);
            }
 
-           function isFrontal(lm) {
-               const noseX  = lm[NOSE].x;
-               const leftX  = lm[FL].x;
-               const rightX = lm[FR].x;
-               const w      = Math.abs(rightX - leftX);
-               if (w < 0.01) return false;
-               const ratio = (noseX - (leftX + rightX) / 2) / w;
-               const ear   = (eyeAR(lm, LE) + eyeAR(lm, RE)) / 2;
-               return Math.abs(ratio) < 0.08 && ear > 0.18; // centred + eyes open
+           const TOP = 10, CHIN = 152;   // forehead and chin landmarks
+
+           // Returns a guidance message, or null when the face is frontal, centred and well framed
+           function alignmentIssue(lm) {
+               const leftX = lm[FL].x, rightX = lm[FR].x;
+               const w = Math.abs(rightX - leftX);
+               if (w < 0.01) return 'Position your face inside the oval';
+               if (w < 0.28) return 'Move closer to the camera';
+               if (w > 0.65) return 'Move back a little';
+
+               const cx = (leftX + rightX) / 2;
+               const cy = (lm[TOP].y + lm[CHIN].y) / 2;
+               if (Math.abs(cx - 0.5) > 0.10 || Math.abs(cy - 0.5) > 0.12) return 'Centre your face in the oval';
+
+               const yaw = (lm[NOSE].x - cx) / w;
+               if (Math.abs(yaw) > 0.07) return 'Look straight at the camera';
+
+               const faceH = lm[CHIN].y - lm[TOP].y;
+               const pitch = faceH > 0 ? (lm[NOSE].y - lm[TOP].y) / faceH : 0.5;
+               if (pitch < 0.42 || pitch > 0.68) return 'Keep your head level';
+
+               const ear = (eyeAR(lm, LE) + eyeAR(lm, RE)) / 2;
+               if (ear < 0.18) return 'Keep your eyes open';
+
+               return null;
            }
 
            function setOvalColor(color) {
                const oval = document.getElementById('faceOval');
                if (oval) oval.style.borderColor = color;
+           }
+
+           function setAlignText(t) {
+               const el = document.getElementById('alignText');
+               if (el && el.textContent !== t) el.textContent = t;
+           }
+
+           function resetLiveness() {
+               stableFrames = 0; lastNose = null; frontalFrame = null;
+               blinkPhase = 'open'; closedFrames = 0; baseRatio = null;
            }
 
            function onFaceResults(results) {
@@ -2926,38 +2947,47 @@ body.kyc-page{
                const lm = results.multiFaceLandmarks && results.multiFaceLandmarks[0];
 
                if (!lm) {
-                   setOvalColor('rgba(255,255,255,0.55)');
-                   if (lState === 'challenge' || lState === 'returning') {
+                   setOvalColor('#EF4444');
+                   if (lState !== 'waiting') { resetLiveness(); setLiveState('waiting'); }
+                   setAlignText('Position your face inside the oval');
+                   stableFrames = 0; lastNose = null;
+                   return;
+               }
+
+               // Step 1: frontal photo — auto-captured once aligned and still
+               if (lState === 'waiting') {
+                   const issue = alignmentIssue(lm);
+                   if (issue) {
+                       setOvalColor('#EF4444');
+                       setAlignText(issue);
+                       stableFrames = 0; lastNose = null;
+                       return;
+                   }
+                   const nose = lm[NOSE];
+                   const moved = lastNose ? Math.hypot(nose.x - lastNose.x, nose.y - lastNose.y) : 0;
+                   lastNose = { x: nose.x, y: nose.y };
+                   if (moved > 0.012) {
+                       stableFrames = 0;
+                       setOvalColor('#EF4444');
+                       setAlignText('Hold still');
+                       return;
+                   }
+                   setOvalColor('#22C55E');
+                   setAlignText('Hold still…');
+                   if (++stableFrames >= STABLE_NEEDED) {
+                       frontalFrame = grabFrame();
+                       challenge = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
                        blinkPhase = 'open'; closedFrames = 0; baseRatio = null;
-                       setLiveState('waiting');
-                   } else if (lState !== 'waiting') {
-                       setLiveState('waiting');
+                       setLiveState('challenge', LABELS[challenge]);
                    }
                    return;
                }
 
-               if (lState === 'waiting') {
-                   setOvalColor('#22C55E');
-                   challenge  = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
-                   blinkPhase = 'open'; closedFrames = 0; baseRatio = null;
-                   setLiveState('challenge', LABELS[challenge]);
-                   return;
-               }
-
+               // Step 2: random liveness challenge
                if (lState === 'challenge') {
                    setOvalColor('#22C55E');
                    if (challenge === 'blink') checkBlink(lm);
                    else                        checkTurn(lm, challenge);
-                   return;
-               }
-
-               if (lState === 'returning') {
-                   if (isFrontal(lm)) {
-                       setOvalColor('#22C55E');
-                       captureFrames();
-                   } else {
-                       setOvalColor('#EF4444');
-                   }
                }
            }
 
@@ -3008,37 +3038,24 @@ body.kyc-page{
 
            // ── Capture ──────────────────────────────────────────────────
 
+           // Frame 1 = frontal photo (ID match + profile). Frames 2 & 3 = taken during the
+           // challenge at random times; the server checks both are the same person as frame 1.
            function challengeComplete() {
-               if (lState !== 'challenge') return;
-               // Resume face loop so we can detect when user is frontal again
-               setLiveState('returning');
-               livenessFAF = requestAnimationFrame(startFaceLoop);
-           }
-
-           function captureFrames() {
-               if (lState !== 'returning') return;
+               if (lState !== 'challenge' || !frontalFrame) return;
                setLiveState('capturing');
                if (livenessFAF) { cancelAnimationFrame(livenessFAF); livenessFAF = null; }
 
-               const d1 = 100 + Math.floor(Math.random() * 400);
-               const d2 = 200 + Math.floor(Math.random() * 500);
+               const f2 = grabFrame();
                const d3 = 200 + Math.floor(Math.random() * 500);
-
                setTimeout(function() {
-                   const f1 = grabFrame();
-                   setTimeout(function() {
-                       const f2 = grabFrame();
-                       setTimeout(function() {
-                           const f3 = grabFrame();
-                           document.getElementById('selfieData').value  = f1;
-                           document.getElementById('selfieData2').value = f2;
-                           document.getElementById('selfieData3').value = f3;
-                           document.getElementById('selfiePreview').src = f1;
-                           stopSelfieStream();
-                           setLiveState('done');
-                       }, d3);
-                   }, d2);
-               }, d1);
+                   const f3 = grabFrame();
+                   document.getElementById('selfieData').value  = frontalFrame;
+                   document.getElementById('selfieData2').value = f2;
+                   document.getElementById('selfieData3').value = f3;
+                   document.getElementById('selfiePreview').src = frontalFrame;
+                   stopSelfieStream();
+                   setLiveState('done');
+               }, d3);
            }
 
            function grabFrame() {
@@ -3062,8 +3079,9 @@ body.kyc-page{
            function retakeSelfie() {
                document.getElementById('selfieData').value  = '';
                document.getElementById('selfieData2').value = '';
+               document.getElementById('selfieData3').value = '';
                document.getElementById('selfiePreview').src = '';
-               blinkPhase = 'open'; closedFrames = 0; baseRatio = null;
+               resetLiveness();
                setLiveState('idle');
            }
 
