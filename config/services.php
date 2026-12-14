@@ -42,4 +42,10 @@ return [
         'channel'  => env('KAZANG_CHANNEL', 'Cash4AfricaTest'),
     ],
 
+    'face' => [
+        'url'    => env('FACE_API_URL', 'http://127.0.0.1:8002'),
+        'org_id' => env('FACE_API_ORG_ID', 'cash4africa'),
+        'key'    => env('FACE_API_KEY', ''),
+    ],
+
 ];

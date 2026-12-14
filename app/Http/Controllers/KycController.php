@@ -6,6 +6,8 @@ use App\Services\KazangService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class KycController extends Controller {
 
@@ -14,8 +16,8 @@ class KycController extends Controller {
         if ($customer && $customer->isApproved()) {
             return redirect('/dashboard');
         }
-        $institutions  = [];
-        $kazangError   = false;
+        $institutions = [];
+        $kazangError  = false;
         if ($customer && $customer->country_code === 'ZM') {
             $kazang = new KazangService();
             $uuid   = $kazang->auth();
@@ -53,8 +55,8 @@ class KycController extends Controller {
 
         // ── NFS name match (Zambia only) ─────────────────────────
         if ($isZm) {
-            $kazang  = new KazangService();
-            $uuid    = $kazang->auth();
+            $kazang = new KazangService();
+            $uuid   = $kazang->auth();
             if (!$uuid) {
                 return back()->withErrors(['nfs_institution' =>
                     'Identity verification service is temporarily unavailable. Please try again shortly.']);
@@ -83,6 +85,7 @@ class KycController extends Controller {
         // ── Selfie ───────────────────────────────────────────────
         $selfieData = $request->input('selfie_data');
         $selfiePath = null;
+        $selfieB64  = null;
         if (preg_match('#^data:image/(jpeg|jpg|png|webp);base64,#i', $selfieData, $m)) {
             $encoded = substr($selfieData, strpos($selfieData, ',') + 1);
             $binary  = base64_decode($encoded, true);
@@ -93,6 +96,7 @@ class KycController extends Controller {
                 $file = 'selfie_'.date('Ymd_His').'_'.bin2hex(random_bytes(4)).'.'.$ext;
                 file_put_contents($dir.'/'.$file, $binary, LOCK_EX);
                 $selfiePath = 'uploads/kyc/selfies/'.$file;
+                $selfieB64  = $selfieData;
             }
         }
         if (!$selfiePath) {
@@ -100,7 +104,33 @@ class KycController extends Controller {
         }
 
         // ── Government ID ────────────────────────────────────────
-        $govIdPath = $request->file('government_id')->store('uploads/kyc/docs', 'public');
+        $govIdFile = $request->file('government_id');
+        $govIdPath = $govIdFile->store('uploads/kyc/docs', 'public');
+        $govIdB64  = null;
+        if (in_array(strtolower($govIdFile->getClientOriginalExtension()), ['jpg','jpeg','png'])) {
+            $govIdBytes = file_get_contents(storage_path('app/public/'.$govIdPath));
+            $govIdB64   = 'data:image/'.strtolower($govIdFile->getClientOriginalExtension()).';base64,'.base64_encode($govIdBytes);
+        }
+
+        // ── Face match (selfie vs govt ID) ───────────────────────
+        if ($govIdB64 && $selfieB64) {
+            try {
+                $faceResp = Http::timeout(30)->post(config('services.face.url').'/api/compare', [
+                    'org_id' => config('services.face.org_id'),
+                    'api_key' => config('services.face.key'),
+                    'image1' => $govIdB64,
+                    'image2' => $selfieB64,
+                ]);
+                $faceData = $faceResp->json();
+                if (isset($faceData['matched']) && $faceData['matched'] === false) {
+                    return back()->withErrors(['selfie_data' =>
+                        'Face on your ID does not match your selfie (similarity: '.($faceData['similarity'] ?? 'n/a').'). Please retake your selfie or use a clearer ID document.']);
+                }
+            } catch (\Throwable $e) {
+                Log::error('Face compare failed', ['error' => $e->getMessage()]);
+                // Non-blocking: log and continue if face API is down
+            }
+        }
 
         // ── Proof of address ────────────────────────────────────
         $poaPath = $request->file('proof_address')->store('uploads/kyc/docs', 'public');
@@ -109,12 +139,13 @@ class KycController extends Controller {
         $customer->update(['registration_status' => 'approved']);
 
         // ── KYC case ─────────────────────────────────────────────
+        $reason = $isZm ? 'NFS name match passed' : 'Prototype auto-approved';
         $kycCase = KycCase::create([
             'customer_id'       => $customer->id,
             'status'            => 'approved',
             'submitted_at'      => now(),
             'decided_at'        => now(),
-            'decision_reason'   => $isZm ? 'NFS name match passed' : 'Prototype auto-approved',
+            'decision_reason'   => $reason,
             'source_of_funds'   => $request->input('source_of_funds'),
             'purpose_of_wallet' => $request->input('wallet_purpose'),
         ]);
