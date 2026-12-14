@@ -2317,12 +2317,31 @@ body.kyc-page{
                     onchange="updateNfsRefLabel(this)"
                 >
                     <option value="" disabled selected>Select institution…</option>
+                    @php
+                    $instLabels = [
+                        'Airtel Deposit'          => 'Airtel Money',
+                        'MTN Deposit'             => 'MTN Money',
+                        'Zamtel Kwacha Deposit'   => 'Zamtel Kwacha',
+                        'Zoona Deposit'           => 'Zoona',
+                        'NFS Sim Deposit'         => 'NFS Simulator',
+                        'Airtel Zambia NFS'       => 'Airtel Money',
+                        'MTN Money'               => 'MTN Money',
+                        'ABSA Bank Zambia'        => 'ABSA Bank',
+                        'FNB Zambia'              => 'FNB Zambia',
+                        'Standard Chartered Zambia' => 'Standard Chartered',
+                        'Bevura'                  => 'Bevura',
+                    ];
+                    @endphp
                     @foreach($institutions as $inst)
+                    @php
+                        $raw   = $inst['product_description'];
+                        $label = $instLabels[$raw] ?? $instLabels[$inst['product_provider'] ?? ''] ?? $raw;
+                    @endphp
                     <option
                         value="{{ $inst['product_id'] }}"
                         data-category="{{ $inst['product_category'] ?? '' }}"
                         {{ old('nfs_institution') == $inst['product_id'] ? 'selected' : '' }}
-                    >{{ $inst['product_description'] }}</option>
+                    >{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
