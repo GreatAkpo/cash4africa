@@ -82,7 +82,7 @@ class KycController extends Controller {
             }
         }
 
-        // ── Selfie ───────────────────────────────────────────────
+        // ── Selfie frame 1 (primary) ─────────────────────────────
         $selfieData = $request->input('selfie_data');
         $selfiePath = null;
         $selfieB64  = null;
@@ -101,6 +101,36 @@ class KycController extends Controller {
         }
         if (!$selfiePath) {
             return back()->withErrors(['selfie_data' => 'Selfie could not be processed. Please retake.']);
+        }
+
+        // ── Selfie frame 2 (liveness) — keep as base64 only ─────
+        $selfie2B64 = null;
+        $selfieData2 = $request->input('selfie_data_2');
+        if ($selfieData2 && preg_match('#^data:image/(jpeg|jpg|png|webp);base64,#i', $selfieData2)) {
+            $bin2 = base64_decode(substr($selfieData2, strpos($selfieData2, ',') + 1), true);
+            if ($bin2 && strlen($bin2) <= 8 * 1024 * 1024) {
+                $selfie2B64 = $selfieData2;
+            }
+        }
+
+        // ── Liveness check: frame 1 vs frame 2 ──────────────────
+        // Both frames were auto-captured seconds apart; they must show the same live face.
+        if ($selfie2B64 && $selfieB64) {
+            try {
+                $lvResp = Http::timeout(30)->post(config('services.face.url').'/api/compare', [
+                    'org_id' => config('services.face.org_id'),
+                    'api_key' => config('services.face.key'),
+                    'image1' => $selfieB64,
+                    'image2' => $selfie2B64,
+                ]);
+                $lvData = $lvResp->json();
+                if (isset($lvData['matched']) && $lvData['matched'] === false) {
+                    return back()->withErrors(['selfie_data' =>
+                        'Liveness check failed — the two captured frames do not match. Please retake your selfie.']);
+                }
+            } catch (\Throwable $e) {
+                Log::error('Liveness check failed', ['error' => $e->getMessage()]);
+            }
         }
 
         // ── Government ID ────────────────────────────────────────

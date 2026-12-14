@@ -2664,573 +2664,400 @@ body.kyc-page{
             </div>
 
            <!-- =========================================================
-     LIVE SELFIE / CAMERA CAPTURE
+     LIVE SELFIE / LIVENESS DETECTION
      ========================================================= -->
-
-<div class="kyc-field full">
-
-    <label>
-        Selfie / liveness capture
-    </label>
-
-    <div class="kyc-live-selfie">
-
-        <!-- CAMERA PREVIEW -->
-        <div
-            id="selfieCameraBox"
-            style="
-                width:100%;
-                max-width:520px;
-                margin:0 auto;
-                background:#f8fcf8;
-                border:1.5px dashed #b7d1b9;
-                border-radius:18px;
-                padding:18px;
-                text-align:center;
-            "
-        >
-
-            <!-- START CAMERA AREA -->
-            <div id="cameraStartArea">
-
-                <div
-                    style="
-                        width:70px;
-                        height:70px;
-                        margin:5px auto 14px;
-                        display:flex;
-                        align-items:center;
-                        justify-content:center;
-                        border-radius:50%;
-                        background:#e9f7eb;
-                        font-size:30px;
-                    "
-                >
-                    📷
-                </div>
-
-                <strong
-                    style="
-                        display:block;
-                        color:#304036;
-                        font-size:15px;
-                        margin-bottom:6px;
-                    "
-                >
-                    Take a live selfie
-                </strong>
-
-                <small
-                    style="
-                        display:block;
-                        color:#7b867d;
-                        line-height:1.5;
-                        margin-bottom:15px;
-                    "
-                >
-                    Position your face clearly in the camera.
-                    Make sure there is sufficient lighting.
-                </small>
-
-                <button
-                    type="button"
-                    id="openCameraBtn"
-                    onclick="openSelfieCamera()"
-                    style="
-                        border:0;
-                        border-radius:12px;
-                        padding:13px 22px;
-                        background:#118c1c;
-                        color:#ffffff;
-                        font-weight:800;
-                        cursor:pointer;
-                    "
-                >
-                    📷 Open Camera
-                </button>
-
-            </div>
-
-
-            <!-- LIVE CAMERA -->
-            <div
-                id="liveCameraArea"
-                style="display:none;"
-            >
-
-                <div
-                    style="
-                        position:relative;
-                        width:100%;
-                        max-width:380px;
-                        margin:0 auto 15px;
-                        overflow:hidden;
-                        border-radius:18px;
-                        background:#111;
-                    "
-                >
-
-                    <video
-                        id="selfieVideo"
-                        autoplay
-                        playsinline
-                        muted
-                        style="
-                            display:block;
-                            width:100%;
-                            aspect-ratio:3/4;
-                            object-fit:cover;
-                            transform:scaleX(-1);
-                        "
-                    ></video>
-
-                    <!-- FACE GUIDE -->
-                    <div
-                        style="
-                            position:absolute;
-                            top:50%;
-                            left:50%;
-                            width:65%;
-                            height:72%;
-                            transform:translate(-50%,-50%);
-                            border:3px solid rgba(255,255,255,.85);
-                            border-radius:50%;
-                            pointer-events:none;
-                            box-shadow:
-                                0 0 0 999px rgba(0,0,0,.12);
-                        "
-                    ></div>
-
-                </div>
-
-                <p
-                    style="
-                        color:#68746b;
-                        font-size:12px;
-                        margin:8px 0 15px;
-                    "
-                >
-                    Keep your face inside the guide and look directly
-                    at the camera.
-                </p>
-
-                <button
-                    type="button"
-                    onclick="captureSelfie()"
-                    style="
-                        border:0;
-                        border-radius:12px;
-                        padding:13px 22px;
-                        background:#118c1c;
-                        color:#ffffff;
-                        font-weight:800;
-                        cursor:pointer;
-                        margin-right:7px;
-                    "
-                >
-                    📸 Capture Selfie
-                </button>
-
-                <button
-                    type="button"
-                    onclick="closeSelfieCamera()"
-                    style="
-                        border:1px solid #d8e3d9;
-                        border-radius:12px;
-                        padding:12px 18px;
-                        background:#ffffff;
-                        color:#344238;
-                        font-weight:700;
-                        cursor:pointer;
-                    "
-                >
-                    Cancel
-                </button>
-
-            </div>
-
-
-            <!-- CAPTURED SELFIE -->
-            <div
-                id="capturedSelfieArea"
-                style="display:none;"
-            >
-
-                <strong
-                    style="
-                        display:block;
-                        color:#118c1c;
-                        margin-bottom:12px;
-                    "
-                >
-                    ✓ Selfie captured successfully
-                </strong>
-
-                <img
-                    id="selfiePreview"
-                    alt="Captured selfie"
-                    style="
-                        display:block;
-                        width:100%;
-                        max-width:320px;
-                        aspect-ratio:3/4;
-                        object-fit:cover;
-                        margin:0 auto 15px;
-                        border-radius:18px;
-                        border:3px solid #118c1c;
-                    "
-                >
-
-                <button
-                    type="button"
-                    onclick="retakeSelfie()"
-                    style="
-                        border:1px solid #118c1c;
-                        border-radius:12px;
-                        padding:12px 20px;
-                        background:#ffffff;
-                        color:#118c1c;
-                        font-weight:800;
-                        cursor:pointer;
-                    "
-                >
-                    ↻ Retake Selfie
-                </button>
-
-            </div>
-
-        </div>
-
-
-        <!-- HIDDEN CANVAS -->
-        <canvas
-            id="selfieCanvas"
-            style="display:none;"
-        ></canvas>
-
-
-        <!--
-            Captured selfie will be stored here as Base64.
-            Your PHP backend can read:
-            $_POST['selfie_data']
-        -->
-        <input
-            type="hidden"
-            name="selfie_data"
-            id="selfieData"
-            required
-        >
-
-    </div>
-
-</div>
-
-
-<script>
-
-let selfieStream = null;
-
-
-/* ============================================================
-   OPEN FRONT CAMERA
-   ============================================================ */
-
-async function openSelfieCamera() {
-
-    const startArea =
-        document.getElementById("cameraStartArea");
-
-    const cameraArea =
-        document.getElementById("liveCameraArea");
-
-    const capturedArea =
-        document.getElementById("capturedSelfieArea");
-
-    const video =
-        document.getElementById("selfieVideo");
-
-
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia) {
-
-        alert(
-            "Your browser does not support live camera capture. " +
-            "Please use a modern browser such as Chrome, Edge, Firefox or Safari."
-        );
-
-        return;
-    }
-
-
-    try {
-
-        selfieStream =
-            await navigator.mediaDevices.getUserMedia({
-
-                video: {
-
-                    facingMode: "user",
-
-                    width: {
-                        ideal: 1280
-                    },
-
-                    height: {
-                        ideal: 1280
-                    }
-
-                },
-
-                audio: false
-
-            });
-
-
-        video.srcObject = selfieStream;
-
-
-        startArea.style.display = "none";
-
-        capturedArea.style.display = "none";
-
-        cameraArea.style.display = "block";
-
-
-        await video.play();
-
-
-    } catch (error) {
-
-        console.error(
-            "Camera error:",
-            error
-        );
-
-
-        let message =
-            "Unable to access your camera.";
-
-
-        if (error.name === "NotAllowedError") {
-
-            message =
-                "Camera permission was denied. " +
-                "Please allow camera access in your browser and try again.";
-
-        }
-
-        else if (error.name === "NotFoundError") {
-
-            message =
-                "No camera was detected on this device.";
-
-        }
-
-        else if (error.name === "NotReadableError") {
-
-            message =
-                "Your camera is currently being used by another application.";
-
-        }
-
-
-        alert(message);
-
-    }
-
-}
-
-
-/* ============================================================
-   CAPTURE SELFIE
-   ============================================================ */
-
-function captureSelfie() {
-
-    const video =
-        document.getElementById("selfieVideo");
-
-    const canvas =
-        document.getElementById("selfieCanvas");
-
-    const preview =
-        document.getElementById("selfiePreview");
-
-    const selfieData =
-        document.getElementById("selfieData");
-
-    const cameraArea =
-        document.getElementById("liveCameraArea");
-
-    const capturedArea =
-        document.getElementById("capturedSelfieArea");
-
-
-    if (!video.videoWidth ||
-        !video.videoHeight) {
-
-        alert(
-            "Camera is not ready. Please wait a moment and try again."
-        );
-
-        return;
-
-    }
-
-
-    canvas.width =
-        video.videoWidth;
-
-    canvas.height =
-        video.videoHeight;
-
-
-    const context =
-        canvas.getContext("2d");
-
-
-    /*
-     * Mirror the captured image so it matches
-     * what the user sees in the preview.
-     */
-
-    context.save();
-
-    context.translate(
-        canvas.width,
-        0
-    );
-
-    context.scale(
-        -1,
-        1
-    );
-
-    context.drawImage(
-        video,
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
-
-    context.restore();
-
-
-    /*
-     * Convert captured image to JPEG.
-     */
-
-    const imageData =
-        canvas.toDataURL(
-            "image/jpeg",
-            0.90
-        );
-
-
-    preview.src =
-        imageData;
-
-
-    selfieData.value =
-        imageData;
-
-
-    stopSelfieStream();
-
-
-    cameraArea.style.display =
-        "none";
-
-    capturedArea.style.display =
-        "block";
-
-}
-
-
-/* ============================================================
-   RETAKE SELFIE
-   ============================================================ */
-
-function retakeSelfie() {
-
-    document.getElementById(
-        "selfieData"
-    ).value = "";
-
-
-    document.getElementById(
-        "selfiePreview"
-    ).src = "";
-
-
-    document.getElementById(
-        "capturedSelfieArea"
-    ).style.display = "none";
-
-
-    document.getElementById(
-        "cameraStartArea"
-    ).style.display = "block";
-
-}
-
-
-/* ============================================================
-   CLOSE CAMERA
-   ============================================================ */
-
-function closeSelfieCamera() {
-
-    stopSelfieStream();
-
-
-    document.getElementById(
-        "liveCameraArea"
-    ).style.display = "none";
-
-
-    document.getElementById(
-        "cameraStartArea"
-    ).style.display = "block";
-
-}
-
-
-/* ============================================================
-   STOP CAMERA
-   ============================================================ */
-
-function stopSelfieStream() {
-
-    if (selfieStream) {
-
-        selfieStream
-            .getTracks()
-            .forEach(function(track) {
-
-                track.stop();
-
-            });
-
-
-        selfieStream = null;
-
-    }
-
-}
-
-
-/* ============================================================
-   STOP CAMERA IF USER LEAVES PAGE
-   ============================================================ */
-
-window.addEventListener(
-    "beforeunload",
-    stopSelfieStream
-);
-
-</script>
+           <div class="kyc-field full" id="selfieField">
+               <label class="kyc-label">
+                   Live Selfie
+                   <span class="kyc-required">*</span>
+               </label>
+
+               <!-- ── Idle state ─────────────────────────────────── -->
+               <div id="selfieIdle" class="kyc-upload-area selfie-state" style="text-align:center;padding:32px 20px;">
+                   <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto 12px;display:block;">
+                       <circle cx="28" cy="28" r="27" stroke="#D1D5DB" stroke-width="2" fill="#F9FAFB"/>
+                       <path d="M22 24a6 6 0 1 1 12 0 6 6 0 0 1-12 0zM14 42c0-6.627 6.268-12 14-12s14 5.373 14 12" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round"/>
+                   </svg>
+                   <p style="font-weight:600;color:#374151;margin-bottom:4px;">Live Selfie Required</p>
+                   <p style="font-size:0.82rem;color:#6B7280;margin-bottom:16px;max-width:300px;margin-left:auto;margin-right:auto;">
+                       We will ask you to perform a quick action to confirm you are live and present.
+                   </p>
+                   <button type="button" class="btn-kyc-action" onclick="openSelfieCamera()">
+                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;vertical-align:middle;">
+                           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+                       </svg>
+                       Start Camera
+                   </button>
+               </div>
+
+               <!-- ── Loading state ──────────────────────────────── -->
+               <div id="selfieLoading" class="selfie-state" style="display:none;text-align:center;padding:40px 20px;">
+                   <div style="width:40px;height:40px;border:3px solid #E5E7EB;border-top-color:#3B82F6;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px;"></div>
+                   <p style="color:#6B7280;font-size:0.88rem;">Loading liveness system&hellip;</p>
+               </div>
+
+               <!-- ── Active state (camera + challenge) ──────────── -->
+               <div id="selfieActive" class="selfie-state" style="display:none;">
+                   <div style="position:relative;display:inline-block;width:100%;max-width:420px;border-radius:12px;overflow:hidden;background:#000;">
+
+                       <video id="selfieVideo" autoplay playsinline muted
+                              style="width:100%;display:block;transform:scaleX(-1);border-radius:12px;"></video>
+
+                       <!-- Face guide oval -->
+                       <div style="position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;">
+                           <div id="faceOval" style="width:55%;padding-top:70%;border:2.5px solid rgba(255,255,255,0.55);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+                       </div>
+
+                       <!-- Challenge overlay at bottom -->
+                       <div style="position:absolute;bottom:0;left:0;right:0;padding:10px 12px;background:linear-gradient(0deg,rgba(0,0,0,0.65) 0%,transparent 100%);border-bottom-left-radius:12px;border-bottom-right-radius:12px;">
+                           <!-- waiting for face -->
+                           <div id="challengeWaiting" style="display:flex;align-items:center;gap:8px;color:#fff;font-size:0.85rem;">
+                               <span style="font-size:1.1rem;">&#128100;</span>
+                               Position your face inside the oval
+                           </div>
+                           <!-- active challenge pill -->
+                           <div id="challengePill" style="display:none;align-items:center;gap:10px;">
+                               <div style="width:9px;height:9px;border-radius:50%;background:#22C55E;flex-shrink:0;animation:selfie-pulse 1s ease-in-out infinite;"></div>
+                               <span id="challengeText" style="color:#fff;font-size:0.9rem;font-weight:500;"></span>
+                           </div>
+                           <!-- capturing -->
+                           <div id="challengeCapturing" style="display:none;align-items:center;gap:8px;color:#22C55E;font-weight:600;font-size:0.9rem;">
+                               <span>&#10003;</span> Verifying&hellip;
+                           </div>
+                       </div>
+                   </div>
+
+                   <div style="text-align:center;margin-top:10px;">
+                       <button type="button" class="btn-kyc-secondary" onclick="closeSelfieCamera()">Cancel</button>
+                   </div>
+               </div>
+
+               <!-- ── Done state ─────────────────────────────────── -->
+               <div id="selfieDone" class="selfie-state" style="display:none;text-align:center;padding:20px;">
+                   <div style="display:inline-block;position:relative;border-radius:10px;overflow:hidden;width:160px;height:160px;border:3px solid #22C55E;">
+                       <img id="selfiePreview" src="" alt="Captured selfie"
+                            style="width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1);">
+                       <div style="position:absolute;top:6px;right:6px;width:24px;height:24px;background:#22C55E;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                       </div>
+                   </div>
+                   <p style="margin:10px 0 4px;font-weight:600;color:#166534;">&#10003;&nbsp; Liveness verified</p>
+                   <p style="font-size:0.78rem;color:#6B7280;margin-bottom:12px;">Two frames captured successfully</p>
+                   <button type="button" class="btn-kyc-secondary" onclick="retakeSelfie()">&#8635; Retake</button>
+               </div>
+
+               <!-- Hidden canvas + inputs -->
+               <canvas id="selfieCanvas"  style="display:none;"></canvas>
+               <input  type="hidden" name="selfie_data"   id="selfieData"  required>
+               <input  type="hidden" name="selfie_data_2" id="selfieData2">
+           </div>
+           <!-- END LIVE SELFIE -->
+
+           <style>
+               @keyframes spin { to { transform: rotate(360deg); } }
+               @keyframes selfie-pulse {
+                   0%,100% { opacity:1; transform:scale(1); }
+                   50%      { opacity:.5; transform:scale(1.4); }
+               }
+               .selfie-state { width:100%; }
+               .btn-kyc-action {
+                   display:inline-flex;align-items:center;justify-content:center;
+                   background:#3B82F6;color:#fff;border:none;border-radius:8px;
+                   padding:9px 20px;font-size:0.88rem;font-weight:600;cursor:pointer;
+                   transition:background .15s;
+               }
+               .btn-kyc-action:hover { background:#2563EB; }
+               .btn-kyc-secondary {
+                   background:transparent;border:1.5px solid #D1D5DB;color:#374151;
+                   border-radius:7px;padding:6px 16px;font-size:0.82rem;cursor:pointer;
+                   transition:border-color .15s;
+               }
+               .btn-kyc-secondary:hover { border-color:#9CA3AF; }
+           </style>
+
+           <script>
+           // ============================================================
+           // LIVENESS DETECTION  —  MediaPipe FaceMesh
+           // ============================================================
+
+           let selfieStream  = null;
+           let faceMeshInst  = null;
+           let livenessFAF   = null;
+
+           // State machine: idle | loading | waiting | challenge | capturing | done
+           let lState    = 'idle';
+           let challenge = null;   // 'blink' | 'turn_left' | 'turn_right'
+
+           // Blink detection
+           let blinkPhase  = 'open';   // 'open' | 'closed'
+           let closedFrames = 0;
+
+           // Head turn detection
+           let baseRatio = null;
+
+           const CHALLENGES = ['blink', 'turn_left', 'turn_right'];
+           const LABELS = {
+               blink:      '\u{1F60C}  Blink slowly',
+               turn_left:  '\u2190  Turn your head left',
+               turn_right: 'Turn your head right  \u2192'
+           };
+
+           // MediaPipe FaceMesh landmark indices
+           const LE   = {t:159, b:145, i:133, o:33};    // left eye
+           const RE   = {t:386, b:374, i:362, o:263};   // right eye
+           const NOSE = 1, FL = 234, FR = 454;           // nose tip, face edges
+
+           // ── UI helpers ───────────────────────────────────────────────
+
+           function setLiveState(state, msg) {
+               lState = state;
+               ['selfieIdle','selfieLoading','selfieActive','selfieDone'].forEach(id => {
+                   const n = document.getElementById(id);
+                   if (n) n.style.display = 'none';
+               });
+               const waiting   = document.getElementById('challengeWaiting');
+               const pill      = document.getElementById('challengePill');
+               const capturing = document.getElementById('challengeCapturing');
+               switch (state) {
+                   case 'idle':
+                       document.getElementById('selfieIdle').style.display = 'block';
+                       break;
+                   case 'loading':
+                       document.getElementById('selfieLoading').style.display = 'block';
+                       break;
+                   case 'waiting':
+                       document.getElementById('selfieActive').style.display = 'block';
+                       if (waiting)   waiting.style.display   = 'flex';
+                       if (pill)      pill.style.display      = 'none';
+                       if (capturing) capturing.style.display = 'none';
+                       break;
+                   case 'challenge':
+                       document.getElementById('selfieActive').style.display = 'block';
+                       if (waiting)   waiting.style.display   = 'none';
+                       if (pill)      pill.style.display      = 'flex';
+                       if (capturing) capturing.style.display = 'none';
+                       if (msg) document.getElementById('challengeText').textContent = msg;
+                       break;
+                   case 'capturing':
+                       document.getElementById('selfieActive').style.display = 'block';
+                       if (waiting)   waiting.style.display   = 'none';
+                       if (pill)      pill.style.display      = 'none';
+                       if (capturing) capturing.style.display = 'flex';
+                       break;
+                   case 'done':
+                       document.getElementById('selfieDone').style.display = 'block';
+                       break;
+               }
+           }
+
+           // ── Open camera ──────────────────────────────────────────────
+
+           async function openSelfieCamera() {
+               if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                   alert('Your browser does not support camera access. Please use a modern browser.');
+                   return;
+               }
+               setLiveState('loading');
+               try {
+                   selfieStream = await navigator.mediaDevices.getUserMedia({
+                       video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } },
+                       audio: false
+                   });
+                   const video = document.getElementById('selfieVideo');
+                   video.srcObject = selfieStream;
+                   await video.play();
+
+                   await loadFaceMesh();
+
+                   setLiveState('waiting');
+                   startFaceLoop();
+               } catch (err) {
+                   stopSelfieStream();
+                   setLiveState('idle');
+                   let msg = 'Unable to access camera.';
+                   if      (err.name === 'NotAllowedError')  msg = 'Camera permission denied. Please allow camera access and try again.';
+                   else if (err.name === 'NotFoundError')    msg = 'No camera found on this device.';
+                   else if (err.name === 'NotReadableError') msg = 'Camera is in use by another app. Please close it and retry.';
+                   alert(msg);
+               }
+           }
+
+           async function loadFaceMesh() {
+               if (faceMeshInst) return;
+               if (!window.FaceMesh) {
+                   await new Promise((resolve, reject) => {
+                       const s = document.createElement('script');
+                       s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js';
+                       s.crossOrigin = 'anonymous';
+                       s.onload  = resolve;
+                       s.onerror = reject;
+                       document.head.appendChild(s);
+                   });
+               }
+               faceMeshInst = new FaceMesh({
+                   locateFile: (f) => 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/' + f
+               });
+               faceMeshInst.setOptions({
+                   maxNumFaces: 1,
+                   refineLandmarks: false,
+                   minDetectionConfidence: 0.5,
+                   minTrackingConfidence: 0.5
+               });
+               faceMeshInst.onResults(onFaceResults);
+               // Warm up with a blank canvas so first real frame is fast
+               const dummy = document.createElement('canvas');
+               dummy.width = dummy.height = 64;
+               await faceMeshInst.send({ image: dummy });
+           }
+
+           // ── Detection loop ───────────────────────────────────────────
+
+           async function startFaceLoop() {
+               if (lState === 'done' || lState === 'idle' || lState === 'loading' || !selfieStream) return;
+               const video = document.getElementById('selfieVideo');
+               if (video.readyState >= 2) {
+                   try { await faceMeshInst.send({ image: video }); } catch(e) { /* ignore */ }
+               }
+               livenessFAF = requestAnimationFrame(startFaceLoop);
+           }
+
+           function onFaceResults(results) {
+               if (lState === 'done' || lState === 'capturing') return;
+
+               const lm = results.multiFaceLandmarks && results.multiFaceLandmarks[0];
+
+               if (!lm) {
+                   if (lState === 'challenge') {
+                       // Face lost mid-challenge — reset
+                       blinkPhase = 'open'; closedFrames = 0; baseRatio = null;
+                       setLiveState('waiting');
+                   } else if (lState !== 'waiting') {
+                       setLiveState('waiting');
+                   }
+                   return;
+               }
+
+               if (lState === 'waiting') {
+                   // Face found — pick challenge
+                   challenge    = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
+                   blinkPhase   = 'open'; closedFrames = 0; baseRatio = null;
+                   setLiveState('challenge', LABELS[challenge]);
+                   return;
+               }
+
+               if (lState === 'challenge') {
+                   if (challenge === 'blink') checkBlink(lm);
+                   else                        checkTurn(lm, challenge);
+               }
+           }
+
+           // ── Blink detection ──────────────────────────────────────────
+
+           function eyeAR(lm, eye) {
+               const v = Math.abs(lm[eye.t].y - lm[eye.b].y);
+               const h = Math.abs(lm[eye.o].x - lm[eye.i].x);
+               return h > 0 ? v / h : 0;
+           }
+
+           function checkBlink(lm) {
+               const e = (eyeAR(lm, LE) + eyeAR(lm, RE)) / 2;
+               if (blinkPhase === 'open' && e < 0.15) {
+                   blinkPhase = 'closed'; closedFrames = 1;
+               } else if (blinkPhase === 'closed') {
+                   if (e < 0.15) {
+                       closedFrames++;
+                   } else if (closedFrames >= 2) {
+                       challengeComplete();
+                   } else {
+                       blinkPhase = 'open'; closedFrames = 0;
+                   }
+               }
+           }
+
+           // ── Head-turn detection ──────────────────────────────────────
+
+           function checkTurn(lm, dir) {
+               const noseX  = lm[NOSE].x;
+               const leftX  = lm[FL].x;
+               const rightX = lm[FR].x;
+               const w      = Math.abs(rightX - leftX);
+               if (w < 0.01) return;
+
+               const mid   = (leftX + rightX) / 2;
+               const ratio = (noseX - mid) / w;
+
+               if (baseRatio === null) { baseRatio = ratio; return; }
+
+               const offset = ratio - baseRatio;
+               // MediaPipe coords are non-mirrored (x=0 is left of raw image).
+               // User turns their LEFT  → nose moves image-right → offset > 0
+               // User turns their RIGHT → nose moves image-left  → offset < 0
+               if (dir === 'turn_left'  && offset >  0.12) challengeComplete();
+               if (dir === 'turn_right' && offset < -0.12) challengeComplete();
+           }
+
+           // ── Capture ──────────────────────────────────────────────────
+
+           function challengeComplete() {
+               if (lState !== 'challenge') return;
+               setLiveState('capturing');
+               if (livenessFAF) { cancelAnimationFrame(livenessFAF); livenessFAF = null; }
+
+               setTimeout(function() {
+                   const f1 = grabFrame();
+                   setTimeout(function() {
+                       const f2 = grabFrame();
+                       document.getElementById('selfieData').value  = f1;
+                       document.getElementById('selfieData2').value = f2;
+                       document.getElementById('selfiePreview').src = f1;
+                       stopSelfieStream();
+                       setLiveState('done');
+                   }, 500);
+               }, 120);
+           }
+
+           function grabFrame() {
+               const video  = document.getElementById('selfieVideo');
+               const canvas = document.getElementById('selfieCanvas');
+               canvas.width  = video.videoWidth  || 640;
+               canvas.height = video.videoHeight || 640;
+               const ctx = canvas.getContext('2d');
+               // Mirror to match what user sees (CSS scaleX(-1) mirrors the display;
+               // we mirror the saved frame too so both frames appear natural)
+               ctx.save();
+               ctx.translate(canvas.width, 0);
+               ctx.scale(-1, 1);
+               ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+               ctx.restore();
+               return canvas.toDataURL('image/jpeg', 0.90);
+           }
+
+           // ── Retake / close ───────────────────────────────────────────
+
+           function retakeSelfie() {
+               document.getElementById('selfieData').value  = '';
+               document.getElementById('selfieData2').value = '';
+               document.getElementById('selfiePreview').src = '';
+               blinkPhase = 'open'; closedFrames = 0; baseRatio = null;
+               setLiveState('idle');
+           }
+
+           function stopSelfieStream() {
+               if (livenessFAF) { cancelAnimationFrame(livenessFAF); livenessFAF = null; }
+               if (selfieStream) { selfieStream.getTracks().forEach(t => t.stop()); selfieStream = null; }
+               if (faceMeshInst) { try { faceMeshInst.close(); } catch(e) {} faceMeshInst = null; }
+               const v = document.getElementById('selfieVideo');
+               if (v) { v.srcObject = null; }
+           }
+
+           function closeSelfieCamera() {
+               stopSelfieStream();
+               setLiveState('idle');
+           }
+
+           window.addEventListener('beforeunload', stopSelfieStream);
+
+           </script>
             <!-- SCREENING -->
 
             <div class="kyc-section-title">
