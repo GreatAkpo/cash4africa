@@ -97,7 +97,7 @@ class KycController extends Controller {
             $signupName = trim($customer->first_name . ' ' . $customer->last_name);
             if (!$kazang->nameMatches($signupName, $nfsName)) {
                 return back()->withErrors(['nfs_reference' =>
-                    'Name on your account does not match your registered name. Please ensure your first and last name match your mobile money registration.']);
+                    'Name on your account does not match your registered name. Please ensure your first and last name match exactly as registered with your institution.']);
             }
         }
 
