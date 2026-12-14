@@ -2,10 +2,9 @@
 namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Helpers\C4A;
-use App\Models\{User, Customer, Wallet, WalletBalance};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use App\Models\Wallet;
 
 class OtpController extends Controller {
 
@@ -47,60 +46,11 @@ class OtpController extends Controller {
             return redirect($ks === 'approved' ? '/dashboard' : '/kyc');
         }
 
-        // ── Signup flow — create User + Customer + Wallet atomically ──────────────
-        $sd = $pending['signup_data'];
-        $cc  = C4A::countryCode($sd['country']);
-        $acct = $sd['account_type'] === 'Business / Merchant' ? 'business' : 'personal';
-
-        try {
-            DB::transaction(function () use ($sd, $cc, $acct, &$user) {
-                $user = User::create([
-                    'email'         => strtolower($sd['email']),
-                    'password_hash' => $sd['password_hash'],
-                    'status'        => 'active',
-                ]);
-
-                $cref = 'C4A-'.$cc.'-'.strtoupper(bin2hex(random_bytes(4)));
-
-                $customer = Customer::create([
-                    'user_id'              => $user->id,
-                    'customer_reference'   => $cref,
-                    'first_name'           => $sd['first_name'],
-                    'last_name'            => $sd['last_name'],
-                    'email'                => strtolower($sd['email']),
-                    'phone'                => $sd['mobile'],
-                    'country_code'         => $cc,
-                    'residential_address'  => $sd['residential_address'],
-                    'account_type'         => $acct,
-                    'registration_status'  => 'registered',
-                ]);
-
-                $countryRecord = DB::table('countries')->where('iso2', $cc)->first();
-                $currency = $countryRecord?->currency ?? 'ZMW';
-                $wref = 'W-'.$cc.'-'.strtoupper(bin2hex(random_bytes(5)));
-
-                $wallet = Wallet::create([
-                    'customer_id'      => $customer->id,
-                    'wallet_reference'  => $wref,
-                    'base_currency'    => $currency,
-                    'status'           => 'active',
-                    'issued_at'        => now(),
-                ]);
-
-                WalletBalance::create([
-                    'wallet_id'         => $wallet->id,
-                    'currency'          => $currency,
-                    'available_balance' => 0,
-                    'pending_balance'   => 0,
-                    'ledger_balance'    => 0,
-                ]);
-            });
-        } catch (\Throwable $e) {
-            return redirect('/signup')->withErrors(['email' => 'Account setup failed. Please try again.']);
-        }
-
-        Auth::login($user, false);
-        session()->forget('signup_draft');
+        // ── Signup flow — store draft in session, create account only after KYC ──
+        session(['kyc_draft' => [
+            'signup_data' => $pending['signup_data'],
+            'verified_at' => now()->timestamp,
+        ]]);
 
         return redirect('/kyc');
     }

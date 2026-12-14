@@ -8,6 +8,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'auth.customer' => \App\Http\Middleware\CustomerAuth::class,
             'auth.admin'    => \App\Http\Middleware\AdminAuth::class,
+            'kyc.access'    => \App\Http\Middleware\KycAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $e) {})
