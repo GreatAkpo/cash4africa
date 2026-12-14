@@ -2693,6 +2693,10 @@ body.kyc-page{
                            <div id="challengeCapturing" style="display:none;align-items:center;gap:8px;color:#22C55E;font-weight:600;font-size:0.9rem;">
                                <span>&#10003;</span> Verifying&hellip;
                            </div>
+                           <!-- returning to neutral -->
+                           <div id="challengeReturning" style="display:none;align-items:center;gap:8px;color:#FCD34D;font-size:0.88rem;">
+                               <span style="font-size:1rem;">&#128100;</span> Now look straight at the camera
+                           </div>
                        </div>
                    </div>
 
@@ -2753,7 +2757,7 @@ body.kyc-page{
            let faceMeshInst  = null;
            let livenessFAF   = null;
 
-           // State machine: idle | loading | waiting | challenge | capturing | done
+           // State machine: idle | loading | waiting | challenge | returning | capturing | done
            let lState    = 'idle';
            let challenge = null;   // 'blink' | 'turn_left' | 'turn_right'
 
@@ -2787,6 +2791,13 @@ body.kyc-page{
                const waiting   = document.getElementById('challengeWaiting');
                const pill      = document.getElementById('challengePill');
                const capturing = document.getElementById('challengeCapturing');
+               const returning = document.getElementById('challengeReturning');
+               const hideAll   = () => {
+                   if (waiting)   waiting.style.display   = 'none';
+                   if (pill)      pill.style.display      = 'none';
+                   if (capturing) capturing.style.display = 'none';
+                   if (returning) returning.style.display = 'none';
+               };
                switch (state) {
                    case 'idle':
                        document.getElementById('selfieIdle').style.display = 'block';
@@ -2796,21 +2807,23 @@ body.kyc-page{
                        break;
                    case 'waiting':
                        document.getElementById('selfieActive').style.display = 'block';
-                       if (waiting)   waiting.style.display   = 'flex';
-                       if (pill)      pill.style.display      = 'none';
-                       if (capturing) capturing.style.display = 'none';
+                       hideAll();
+                       if (waiting) waiting.style.display = 'flex';
                        break;
                    case 'challenge':
                        document.getElementById('selfieActive').style.display = 'block';
-                       if (waiting)   waiting.style.display   = 'none';
-                       if (pill)      pill.style.display      = 'flex';
-                       if (capturing) capturing.style.display = 'none';
+                       hideAll();
+                       if (pill) pill.style.display = 'flex';
                        if (msg) document.getElementById('challengeText').textContent = msg;
+                       break;
+                   case 'returning':
+                       document.getElementById('selfieActive').style.display = 'block';
+                       hideAll();
+                       if (returning) returning.style.display = 'flex';
                        break;
                    case 'capturing':
                        document.getElementById('selfieActive').style.display = 'block';
-                       if (waiting)   waiting.style.display   = 'none';
-                       if (pill)      pill.style.display      = 'none';
+                       hideAll();
                        if (capturing) capturing.style.display = 'flex';
                        break;
                    case 'done':
@@ -2890,14 +2903,24 @@ body.kyc-page{
                livenessFAF = requestAnimationFrame(startFaceLoop);
            }
 
+           function isFrontal(lm) {
+               const noseX  = lm[NOSE].x;
+               const leftX  = lm[FL].x;
+               const rightX = lm[FR].x;
+               const w      = Math.abs(rightX - leftX);
+               if (w < 0.01) return false;
+               const ratio = (noseX - (leftX + rightX) / 2) / w;
+               const ear   = (eyeAR(lm, LE) + eyeAR(lm, RE)) / 2;
+               return Math.abs(ratio) < 0.08 && ear > 0.18; // centred + eyes open
+           }
+
            function onFaceResults(results) {
                if (lState === 'done' || lState === 'capturing') return;
 
                const lm = results.multiFaceLandmarks && results.multiFaceLandmarks[0];
 
                if (!lm) {
-                   if (lState === 'challenge') {
-                       // Face lost mid-challenge — reset
+                   if (lState === 'challenge' || lState === 'returning') {
                        blinkPhase = 'open'; closedFrames = 0; baseRatio = null;
                        setLiveState('waiting');
                    } else if (lState !== 'waiting') {
@@ -2907,9 +2930,8 @@ body.kyc-page{
                }
 
                if (lState === 'waiting') {
-                   // Face found — pick challenge
-                   challenge    = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
-                   blinkPhase   = 'open'; closedFrames = 0; baseRatio = null;
+                   challenge  = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
+                   blinkPhase = 'open'; closedFrames = 0; baseRatio = null;
                    setLiveState('challenge', LABELS[challenge]);
                    return;
                }
@@ -2917,6 +2939,11 @@ body.kyc-page{
                if (lState === 'challenge') {
                    if (challenge === 'blink') checkBlink(lm);
                    else                        checkTurn(lm, challenge);
+                   return;
+               }
+
+               if (lState === 'returning') {
+                   if (isFrontal(lm)) captureFrames();
                }
            }
 
@@ -2969,13 +2996,19 @@ body.kyc-page{
 
            function challengeComplete() {
                if (lState !== 'challenge') return;
+               // Resume face loop so we can detect when user is frontal again
+               setLiveState('returning');
+               livenessFAF = requestAnimationFrame(startFaceLoop);
+           }
+
+           function captureFrames() {
+               if (lState !== 'returning') return;
                setLiveState('capturing');
                if (livenessFAF) { cancelAnimationFrame(livenessFAF); livenessFAF = null; }
 
-               // Wait 900ms for user to return to neutral, then capture 3 frames at random intervals
-               const d1 = 100 + Math.floor(Math.random() * 400);   // 100–500ms
-               const d2 = 200 + Math.floor(Math.random() * 500);   // 200–700ms after f1
-               const d3 = 200 + Math.floor(Math.random() * 500);   // 200–700ms after f2
+               const d1 = 100 + Math.floor(Math.random() * 400);
+               const d2 = 200 + Math.floor(Math.random() * 500);
+               const d3 = 200 + Math.floor(Math.random() * 500);
 
                setTimeout(function() {
                    const f1 = grabFrame();
@@ -2991,7 +3024,7 @@ body.kyc-page{
                            setLiveState('done');
                        }, d3);
                    }, d2);
-               }, 900 + d1);
+               }, d1);
            }
 
            function grabFrame() {
