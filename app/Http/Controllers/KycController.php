@@ -53,7 +53,6 @@ class KycController extends Controller {
             'id_number'       => 'required|string|max:60',
             'occupation'      => 'required|string|max:120',
             'source_of_funds' => 'required|string',
-            'wallet_purpose'  => 'required|string',
             'government_id'   => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
             'proof_address'   => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
             'selfie_data'     => 'required|string',
@@ -254,7 +253,6 @@ class KycController extends Controller {
                         'decided_at'        => now(),
                         'decision_reason'   => $reason,
                         'source_of_funds'   => request()->input('source_of_funds'),
-                        'purpose_of_wallet' => request()->input('wallet_purpose'),
                     ]);
 
                     foreach (['selfie' => $selfiePath, 'government_id' => $govIdPath, 'proof_address' => $poaPath] as $type => $path) {
@@ -291,7 +289,6 @@ class KycController extends Controller {
                 'decided_at'        => now(),
                 'decision_reason'   => $reason,
                 'source_of_funds'   => $request->input('source_of_funds'),
-                'purpose_of_wallet' => $request->input('wallet_purpose'),
             ]);
 
             foreach (['selfie' => $selfiePath, 'government_id' => $govIdPath, 'proof_address' => $poaPath] as $type => $path) {
