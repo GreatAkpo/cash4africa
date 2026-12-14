@@ -2432,6 +2432,7 @@ body.kyc-page{
                     id="idType"
                     name="id_type"
                     required
+                    onchange="updateGovIdLabel(this)"
                 >
 
                     <option value="" disabled {{ old('id_type') ? '' : 'selected' }}>Select ID type…</option>
@@ -2572,7 +2573,7 @@ body.kyc-page{
 
                         <div class="kyc-upload-text">
 
-                            <strong>
+                            <strong id="govIdUploadLabel">
                                 Upload National ID
                             </strong>
 
@@ -3531,6 +3532,18 @@ function prefillKycScenario(scenario) {
         alert('✓ Correct KYC scenario loaded.\nNFS Simulator returns "Daisy Nosiku Mombotwa" for any number.\nThis will only PASS if your account was registered under that exact name.');
     }
 }
+
+function updateGovIdLabel(sel) {
+    var lbl = document.getElementById('govIdUploadLabel');
+    if (!lbl) return;
+    var val = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].value : '';
+    lbl.textContent = val ? 'Upload ' + val : 'Upload National ID';
+}
+// Repopulate label after validation error
+(function() {
+    var sel = document.getElementById('idType');
+    if (sel && sel.value) updateGovIdLabel(sel);
+})();
 
 function checkFileSize(input) {
     const maxBytes = 5 * 1024 * 1024; // 5 MB
