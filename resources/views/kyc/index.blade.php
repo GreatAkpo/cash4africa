@@ -3049,11 +3049,13 @@ body.kyc-page{
                     required
                 >
 
-                    <option selected>
+                    <option value="" disabled {{ old('pep_declaration') ? '' : 'selected' }}>Select…</option>
+
+                    <option {{ old('pep_declaration')=='No known PEP or sanctions relationship'?'selected':'' }}>
                         No known PEP or sanctions relationship
                     </option>
 
-                    <option>
+                    <option {{ old('pep_declaration')=='Requires enhanced review'?'selected':'' }}>
                         Requires enhanced review
                     </option>
 
