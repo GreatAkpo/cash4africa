@@ -2674,7 +2674,7 @@ body.kyc-page{
 
                        <!-- Face guide oval -->
                        <div style="position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;">
-                           <div id="faceOval" style="width:55%;padding-top:70%;border:2.5px solid rgba(255,255,255,0.55);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+                           <div id="faceOval" style="width:55%;padding-top:70%;border:2.5px solid rgba(255,255,255,0.55);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:border-color 0.25s ease;"></div>
                        </div>
 
                        <!-- Challenge overlay at bottom -->
@@ -2914,12 +2914,18 @@ body.kyc-page{
                return Math.abs(ratio) < 0.08 && ear > 0.18; // centred + eyes open
            }
 
+           function setOvalColor(color) {
+               const oval = document.getElementById('faceOval');
+               if (oval) oval.style.borderColor = color;
+           }
+
            function onFaceResults(results) {
                if (lState === 'done' || lState === 'capturing') return;
 
                const lm = results.multiFaceLandmarks && results.multiFaceLandmarks[0];
 
                if (!lm) {
+                   setOvalColor('rgba(255,255,255,0.55)');
                    if (lState === 'challenge' || lState === 'returning') {
                        blinkPhase = 'open'; closedFrames = 0; baseRatio = null;
                        setLiveState('waiting');
@@ -2930,6 +2936,7 @@ body.kyc-page{
                }
 
                if (lState === 'waiting') {
+                   setOvalColor('#22C55E');
                    challenge  = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
                    blinkPhase = 'open'; closedFrames = 0; baseRatio = null;
                    setLiveState('challenge', LABELS[challenge]);
@@ -2937,13 +2944,19 @@ body.kyc-page{
                }
 
                if (lState === 'challenge') {
+                   setOvalColor('#22C55E');
                    if (challenge === 'blink') checkBlink(lm);
                    else                        checkTurn(lm, challenge);
                    return;
                }
 
                if (lState === 'returning') {
-                   if (isFrontal(lm)) captureFrames();
+                   if (isFrontal(lm)) {
+                       setOvalColor('#22C55E');
+                       captureFrames();
+                   } else {
+                       setOvalColor('#EF4444');
+                   }
                }
            }
 
