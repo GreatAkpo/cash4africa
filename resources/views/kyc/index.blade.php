@@ -2435,11 +2435,9 @@ body.kyc-page{
                 >
 
                     <option value="" disabled {{ old('id_type') ? '' : 'selected' }}>Select ID type…</option>
-                    <option {{ old('id_type')=='National ID / NIN'?'selected':'' }}>National ID / NIN</option>
-                    <option {{ old('id_type')=='Passport'?'selected':'' }}>Passport</option>
-                    <option {{ old('id_type')=='Ghana Card'?'selected':'' }}>Ghana Card</option>
-                    <option {{ old('id_type')=='NRC'?'selected':'' }}>NRC</option>
-                    <option {{ old('id_type')=="Driver's Licence"?'selected':'' }}>Driver's Licence</option>
+                    @foreach($idTypes as $idType)
+                    <option value="{{ $idType->name }}" {{ old('id_type')==$idType->name?'selected':'' }}>{{ $idType->name }}</option>
+                    @endforeach
 
                 </select>
 
@@ -2710,7 +2708,6 @@ body.kyc-page{
                        </div>
                    </div>
                    <p style="margin:10px 0 4px;font-weight:600;color:#166534;">&#10003;&nbsp; Liveness verified</p>
-                   <p style="font-size:0.78rem;color:#6B7280;margin-bottom:12px;">Two frames captured successfully</p>
                    <button type="button" class="btn-kyc-secondary" onclick="retakeSelfie()">&#8635; Retake</button>
                </div>
 
@@ -2718,6 +2715,7 @@ body.kyc-page{
                <canvas id="selfieCanvas"  style="display:none;"></canvas>
                <input  type="hidden" name="selfie_data"   id="selfieData"  required>
                <input  type="hidden" name="selfie_data_2" id="selfieData2">
+               <input  type="hidden" name="selfie_data_3" id="selfieData3">
            </div>
            <!-- END LIVE SELFIE -->
 
@@ -2971,17 +2969,25 @@ body.kyc-page{
                setLiveState('capturing');
                if (livenessFAF) { cancelAnimationFrame(livenessFAF); livenessFAF = null; }
 
+               const d1 = 100 + Math.floor(Math.random() * 400);   // 100–500ms
+               const d2 = 200 + Math.floor(Math.random() * 500);   // 200–700ms after f1
+               const d3 = 200 + Math.floor(Math.random() * 500);   // 200–700ms after f2
+
                setTimeout(function() {
                    const f1 = grabFrame();
                    setTimeout(function() {
                        const f2 = grabFrame();
-                       document.getElementById('selfieData').value  = f1;
-                       document.getElementById('selfieData2').value = f2;
-                       document.getElementById('selfiePreview').src = f1;
-                       stopSelfieStream();
-                       setLiveState('done');
-                   }, 500);
-               }, 120);
+                       setTimeout(function() {
+                           const f3 = grabFrame();
+                           document.getElementById('selfieData').value  = f1;
+                           document.getElementById('selfieData2').value = f2;
+                           document.getElementById('selfieData3').value = f3;
+                           document.getElementById('selfiePreview').src = f1;
+                           stopSelfieStream();
+                           setLiveState('done');
+                       }, d3);
+                   }, d2);
+               }, d1);
            }
 
            function grabFrame() {

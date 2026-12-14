@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Helpers\C4A;
-use App\Models\{User, Customer, KycCase, KycDocument, Wallet, WalletBalance};
+use App\Models\{User, Customer, IdType, KycCase, KycDocument, Wallet, WalletBalance};
 use App\Services\KazangService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,7 +33,8 @@ class KycController extends Controller {
                 $kazangError = true;
             }
         }
-        return view('kyc.index', compact('customer', 'institutions', 'kazangError'));
+        $idTypes = IdType::where('is_active', true)->orderBy('name')->get();
+        return view('kyc.index', compact('customer', 'institutions', 'kazangError', 'idTypes'));
     }
 
     // ── Process KYC submission ────────────────────────────────────────────────
@@ -124,33 +125,41 @@ class KycController extends Controller {
             return back()->withErrors(['selfie_data' => 'Selfie could not be processed. Please retake.']);
         }
 
-        // ── Selfie frame 2 (liveness) ────────────────────────────
-        $selfie2B64  = null;
-        $selfieData2 = $request->input('selfie_data_2');
-        if ($selfieData2 && preg_match('#^data:image/(jpeg|jpg|png|webp);base64,#i', $selfieData2)) {
-            $bin2 = base64_decode(substr($selfieData2, strpos($selfieData2, ',') + 1), true);
-            if ($bin2 && strlen($bin2) <= 8 * 1024 * 1024) {
-                $selfie2B64 = $selfieData2;
+        // ── Selfie frames 2 & 3 (liveness) ──────────────────────
+        $selfie2B64 = null;
+        $selfie3B64 = null;
+        foreach ([2 => 'selfie_data_2', 3 => 'selfie_data_3'] as $n => $key) {
+            $raw = $request->input($key);
+            if ($raw && preg_match('#^data:image/(jpeg|jpg|png|webp);base64,#i', $raw)) {
+                $bin = base64_decode(substr($raw, strpos($raw, ',') + 1), true);
+                if ($bin && strlen($bin) <= 8 * 1024 * 1024) {
+                    if ($n === 2) $selfie2B64 = $raw;
+                    else          $selfie3B64 = $raw;
+                }
             }
         }
 
-        // ── Liveness check: frame 1 vs frame 2 ──────────────────
-        if ($selfie2B64 && $selfieB64) {
+        // ── Liveness check: frame1 vs frame2, frame2 vs frame3 ──
+        $livenessError = null;
+        foreach ([[$selfieB64, $selfie2B64], [$selfie2B64, $selfie3B64]] as [$imgA, $imgB]) {
+            if (!$imgA || !$imgB || $livenessError) continue;
             try {
                 $lvResp = Http::timeout(30)->post(config('services.face.url') . '/api/compare', [
-                    'org_id' => config('services.face.org_id'),
+                    'org_id'  => config('services.face.org_id'),
                     'api_key' => config('services.face.key'),
-                    'image1' => $selfieB64,
-                    'image2' => $selfie2B64,
+                    'image1'  => $imgA,
+                    'image2'  => $imgB,
                 ]);
                 $lvData = $lvResp->json();
                 if (isset($lvData['matched']) && $lvData['matched'] === false) {
-                    return back()->withErrors(['selfie_data' =>
-                        'Liveness check failed — the two captured frames do not match. Please retake your selfie.']);
+                    $livenessError = 'Liveness check failed — captured frames do not match. Please retake your selfie.';
                 }
             } catch (\Throwable $e) {
                 Log::error('Liveness check failed', ['error' => $e->getMessage()]);
             }
+        }
+        if ($livenessError) {
+            return back()->withErrors(['selfie_data' => $livenessError]);
         }
 
         // ── Government ID ────────────────────────────────────────
