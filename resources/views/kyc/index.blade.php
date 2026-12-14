@@ -2496,20 +2496,6 @@ body.kyc-page{
 
 
 
-            <div class="kyc-field">
-
-                <label for="taxReference">
-                    Tax / national reference
-                </label>
-
-                <input
-                    id="taxReference"
-                    name="tax_reference"
-                    type="text"
-                    value="{{ old('tax_reference') }}"
-                >
-
-            </div>
 
 
 
