@@ -2305,13 +2305,6 @@ body.kyc-page{
 
 @if($isZm)
 
-            <!-- NFS IDENTITY VERIFICATION (Zambia) -->
-
-            <div class="kyc-section-title" style="grid-column:1/-1;">
-                <span class="kyc-section-icon">🏦</span>
-                Identity verification via NFS
-            </div>
-
             <div class="kyc-field" style="grid-column:1/-1;">
                 <label for="nfsInstitution">
                     Your bank or mobile money provider
