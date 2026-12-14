@@ -46,7 +46,7 @@ class KazangService {
             $data = $r->json();
             if (($data['response_code'] ?? '1') !== '0') return [];
             return collect($data['product_list'] ?? [])
-                ->filter(fn($p) => ($p['method_name'] ?? '') === 'nfsCashIn')
+                ->filter(fn($p) => in_array($p['method_name'] ?? '', ['nfsCashIn', 'zamtelMoneyCashIn']))
                 ->filter(fn($p) => config('app.debug') || ($p['product_provider'] ?? '') !== 'NFS Simulator')
                 ->values()
                 ->toArray();
@@ -71,6 +71,41 @@ class KazangService {
             Log::error('Kazang nfsCashIn exception', ['error' => $e->getMessage()]);
             return [];
         }
+    }
+
+    public function zamtelStep1(string $sessionUuid, string $msisdn): array {
+        try {
+            $r = Http::timeout(60)->post($this->baseUrl.'/zamtelMoneyCashIn', [
+                'session_uuid'     => $sessionUuid,
+                'product_id'       => 1665,
+                'msisdn'           => $msisdn,
+                'amount'           => '100',
+                'sender_name'      => 'Cash4Africa KYC',
+                'sender_reference' => 'KYCVERIFY',
+            ]);
+            return $r->json() ?? [];
+        } catch (\Throwable $e) {
+            Log::error('Kazang zamtelMoneyCashIn exception', ['error' => $e->getMessage()]);
+            return [];
+        }
+    }
+
+    public function extractZamtelName(array $response): ?string {
+        $first = trim($response['customer_first_name'] ?? '');
+        $last  = trim($response['customer_last_name']  ?? '');
+        $full  = trim("$first $last");
+        if ($full !== '') return $full;
+        // fallback: parse confirmation_message
+        if (!empty($response['confirmation_message'])) {
+            $msg = $response['confirmation_message'];
+            preg_match('/Name\s*:\s*(.+)/i',    $msg, $mn);
+            preg_match('/Surname\s*:\s*(.+)/i', $msg, $ms);
+            $fn = trim($mn[1] ?? '');
+            $ln = trim($ms[1] ?? '');
+            $combined = trim("$fn $ln");
+            if ($combined !== '') return $combined;
+        }
+        return null;
     }
 
     public function extractNfsName(array $response): ?string {

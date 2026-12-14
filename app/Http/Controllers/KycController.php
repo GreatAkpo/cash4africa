@@ -53,24 +53,35 @@ class KycController extends Controller {
         }
         $request->validate($rules);
 
-        // ── NFS name match (Zambia only) ─────────────────────────
+        // ── NFS / Zamtel name match (Zambia only) ────────────────
         if ($isZm) {
-            $kazang = new KazangService();
-            $uuid   = $kazang->auth();
+            $kazang    = new KazangService();
+            $uuid      = $kazang->auth();
             if (!$uuid) {
                 return back()->withErrors(['nfs_institution' =>
                     'Identity verification service is temporarily unavailable. Please try again shortly.']);
             }
-            $nfsResp = $kazang->nfsCashInStep1(
-                $uuid,
-                (int) $request->input('nfs_institution'),
-                $request->input('nfs_reference')
-            );
-            if (empty($nfsResp) || ($nfsResp['response_code'] ?? '1') !== '0') {
-                $msg = $nfsResp['response_message'] ?? 'Account not found or institution unavailable.';
-                return back()->withErrors(['nfs_reference' => $msg]);
+
+            $productId = (int) $request->input('nfs_institution');
+            $reference = $request->input('nfs_reference');
+            $isZamtel  = ($productId === 1665);
+
+            if ($isZamtel) {
+                $resp = $kazang->zamtelStep1($uuid, $reference);
+                if (empty($resp) || ($resp['response_code'] ?? '1') !== '0') {
+                    $msg = $resp['response_message'] ?? 'Zamtel account not found. Please check the mobile number.';
+                    return back()->withErrors(['nfs_reference' => $msg]);
+                }
+                $nfsName = $kazang->extractZamtelName($resp);
+            } else {
+                $resp = $kazang->nfsCashInStep1($uuid, $productId, $reference);
+                if (empty($resp) || ($resp['response_code'] ?? '1') !== '0') {
+                    $msg = $resp['response_message'] ?? 'Account not found or institution unavailable.';
+                    return back()->withErrors(['nfs_reference' => $msg]);
+                }
+                $nfsName = $kazang->extractNfsName($resp);
             }
-            $nfsName = $kazang->extractNfsName($nfsResp);
+
             if (!$nfsName) {
                 return back()->withErrors(['nfs_reference' =>
                     'Could not retrieve account holder name from institution. Please check the account number.']);
