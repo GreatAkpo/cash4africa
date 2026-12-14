@@ -47,6 +47,7 @@ class KazangService {
             if (($data['response_code'] ?? '1') !== '0') return [];
             return collect($data['product_list'] ?? [])
                 ->filter(fn($p) => ($p['method_name'] ?? '') === 'nfsCashIn')
+                ->filter(fn($p) => config('app.debug') || ($p['product_provider'] ?? '') !== 'NFS Simulator')
                 ->values()
                 ->toArray();
         } catch (\Throwable $e) {
@@ -63,7 +64,7 @@ class KazangService {
                 'reference'        => $reference,
                 'amount'           => '100',
                 'sender_name'      => 'Cash4Africa KYC',
-                'sender_reference' => 'KYC-VERIFY',
+                'sender_reference' => 'KYCVERIFY',
             ]);
             return $r->json() ?? [];
         } catch (\Throwable $e) {

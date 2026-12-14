@@ -2261,7 +2261,12 @@ body.kyc-page{
 {{-- ===== DEMO PANEL (dev/debug mode only) ===== --}}
 <div style="background:#fffbea;border:2px dashed #e6b800;border-radius:14px;padding:18px 22px;margin-bottom:22px;">
     <strong style="color:#7a5c00;font-size:14px;">🧪 Demo KYC Scenarios (dev mode)</strong>
-    <p style="color:#7a5c00;font-size:13px;margin:8px 0 14px;">Click to prefill the form with a test scenario:</p>
+    <p style="color:#7a5c00;font-size:12px;margin:6px 0 4px;">
+        NFS Simulator test persona: <strong>Daisy Nosiku Mombotwa</strong> &mdash; 248B Kambule Street, Mongu
+    </p>
+    <p style="color:#7a5c00;font-size:12px;margin:0 0 12px;">
+        <em>Correct pass requires account registered as that name. Wrong pass uses any other name.</em>
+    </p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;">
         <button type="button"
             onclick="prefillKycScenario('wrong')"
@@ -2274,9 +2279,6 @@ body.kyc-page{
             ✓ Correct Name (KYC Pass)
         </button>
     </div>
-    <p style="color:#7a5c00;font-size:11px;margin:10px 0 0;">
-        <em>Correct scenario name will be confirmed after first test call to Kazang test server.</em>
-    </p>
 </div>
 @endif
 
@@ -3499,15 +3501,12 @@ function prefillKycScenario(scenario) {
         var opt = instSel.querySelector('option[value="1648"]') || instSel.options[1];
         if (opt) { instSel.value = opt.value; updateNfsRefLabel(instSel); }
     }
-    if (refInput) refInput.value = '0971234567';
+    if (refInput) refInput.value = '0750216868';
     if (scenario === 'wrong') {
-        // Name that will NOT match what NFS returns
-        document.getElementById('kycSubmit') && console.log('Wrong scenario loaded — name mismatch will be tested');
+        alert('✗ Wrong KYC scenario loaded.\nNFS Simulator will return "Daisy Nosiku Mombotwa".\nIf your registered name is different, the name check will fail (as expected).');
     } else {
-        // Correct name — to be updated after first test call to Kazang
-        console.log('Correct scenario loaded — update name after test call result');
+        alert('✓ Correct KYC scenario loaded.\nNFS Simulator returns "Daisy Nosiku Mombotwa" for any number.\nThis will only PASS if your account was registered under that exact name.');
     }
-    alert('Form prefilled with ' + (scenario === 'wrong' ? '✗ Wrong' : '✓ Correct') + ' KYC scenario.\nNote: correct account holder name confirmed after Kazang test call.');
 }
 
 function updateNfsRefLabel(sel) {
