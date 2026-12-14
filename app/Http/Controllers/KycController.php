@@ -79,15 +79,13 @@ class KycController extends Controller {
             if ($isZamtel) {
                 $resp = $kazang->zamtelStep1($uuid, $reference);
                 if (empty($resp) || ($resp['response_code'] ?? '1') !== '0') {
-                    $msg = $resp['response_message'] ?? 'Zamtel account not found. Please check the mobile number.';
-                    return back()->withErrors(['nfs_reference' => $msg]);
+                    return back()->withErrors(['nfs_reference' => 'Failed to verify Mobile/Account Number.']);
                 }
                 $nfsName = $kazang->extractZamtelName($resp);
             } else {
                 $resp = $kazang->nfsCashInStep1($uuid, $productId, $reference);
                 if (empty($resp) || ($resp['response_code'] ?? '1') !== '0') {
-                    $msg = $resp['response_message'] ?? 'Account not found or institution unavailable.';
-                    return back()->withErrors(['nfs_reference' => $msg]);
+                    return back()->withErrors(['nfs_reference' => 'Failed to verify Mobile/Account Number.']);
                 }
                 $nfsName = $kazang->extractNfsName($resp);
             }
