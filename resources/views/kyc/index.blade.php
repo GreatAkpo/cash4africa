@@ -2532,35 +2532,6 @@ body.kyc-page{
 
 
 
-            <div class="kyc-field">
-
-                <label for="walletPurpose">
-                    Purpose of wallet
-                </label>
-
-                <select
-                    id="walletPurpose"
-                    name="wallet_purpose"
-                    required
-                >
-                    <option value="" disabled {{ old('wallet_purpose') ? '' : 'selected' }}>Select purpose…</option>
-                    <option {{ old('wallet_purpose')=='Transfers & payments'?'selected':'' }}>Transfers & payments</option>
-
-                    <option>
-                        Online shopping
-                    </option>
-
-                    <option>
-                        Business collections
-                    </option>
-
-                    <option>
-                        Cross-border remittance
-                    </option>
-
-                </select>
-
-            </div>
 
 
 
