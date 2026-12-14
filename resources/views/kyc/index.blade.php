@@ -2972,6 +2972,7 @@ body.kyc-page{
                setLiveState('capturing');
                if (livenessFAF) { cancelAnimationFrame(livenessFAF); livenessFAF = null; }
 
+               // Wait 900ms for user to return to neutral, then capture 3 frames at random intervals
                const d1 = 100 + Math.floor(Math.random() * 400);   // 100–500ms
                const d2 = 200 + Math.floor(Math.random() * 500);   // 200–700ms after f1
                const d3 = 200 + Math.floor(Math.random() * 500);   // 200–700ms after f2
@@ -2990,7 +2991,7 @@ body.kyc-page{
                            setLiveState('done');
                        }, d3);
                    }, d2);
-               }, d1);
+               }, 900 + d1);
            }
 
            function grabFrame() {
