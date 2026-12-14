@@ -3430,46 +3430,49 @@ body.kyc-page{
 
 document.querySelectorAll(
     ".kyc-upload input[type='file']"
-).forEach(
-    function(input){
+).forEach(function(input) {
+    input.addEventListener("change", function() {
+        const upload = this.closest(".kyc-upload");
+        const title  = upload.querySelector(".kyc-upload-text strong");
+        const small  = upload.querySelector(".kyc-upload-text small");
 
-        input.addEventListener(
-            "change",
-            function(){
+        // Remove any existing preview
+        var old = upload.querySelector(".kyc-file-preview");
+        if (old) old.remove();
 
-                const upload =
-                    this.closest(
-                        ".kyc-upload"
-                    );
+        if (this.files && this.files.length) {
+            const file = this.files[0];
+            title.textContent = file.name;
+            upload.style.borderColor = "#118c1c";
+            upload.style.background  = "#eef8ef";
+            if (small) small.style.display = "none";
 
+            const preview = document.createElement("div");
+            preview.className = "kyc-file-preview";
+            preview.style.cssText = "margin-top:10px;text-align:center;";
 
-                const title =
-                    upload.querySelector(
-                        ".kyc-upload-text strong"
-                    );
-
-
-                if(
-                    this.files &&
-                    this.files.length
-                ){
-
-                    title.textContent =
-                        this.files[0].name;
-
-                    upload.style.borderColor =
-                        "#118c1c";
-
-                    upload.style.background =
-                        "#eef8ef";
-
-                }
-
+            if (file.type.startsWith("image/")) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement("img");
+                    img.src = e.target.result;
+                    img.style.cssText = "max-width:100%;max-height:160px;border-radius:8px;object-fit:contain;border:1px solid #d1d5db;";
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // PDF — show icon + filename
+                preview.innerHTML = '<div style="display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:8px 14px;font-size:0.82rem;color:#374151;">'
+                    + '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><text x="6" y="19" font-size="5" fill="#EF4444" stroke="none">PDF</text></svg>'
+                    + '<span>' + file.name + '</span></div>';
             }
-        );
 
-    }
-);
+            upload.querySelector(".kyc-upload-content").appendChild(preview);
+        } else {
+            if (small) small.style.display = "";
+        }
+    });
+});
 
 
 
