@@ -3488,7 +3488,11 @@ function updateNfsRefLabel(sel) {
     var label = document.getElementById('nfsRefLabel');
     var hint  = document.getElementById('nfsRefHint');
     if (!label) return;
-    label.textContent = 'Mobile Number/Account Number';
+    if (cat.toLowerCase().includes('mobile')) {
+        label.textContent = 'Mobile Number';
+    } else {
+        label.textContent = 'Account Number';
+    }
 }
 </script>
 
