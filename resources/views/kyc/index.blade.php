@@ -2772,7 +2772,7 @@ body.kyc-page{
 
            const CHALLENGES = ['blink', 'turn_left', 'turn_right'];
            const LABELS = {
-               blink:      '\u{1F60C}  Blink slowly',
+               blink:      '\u{1F60C}  Blink',
                turn_left:  '\u2190  Turn your head left',
                turn_right: 'Turn your head right  \u2192'
            };
@@ -3000,12 +3000,12 @@ body.kyc-page{
 
            function checkBlink(lm) {
                const e = (eyeAR(lm, LE) + eyeAR(lm, RE)) / 2;
-               if (blinkPhase === 'open' && e < 0.15) {
+               if (blinkPhase === 'open' && e < 0.22) {
                    blinkPhase = 'closed'; closedFrames = 1;
                } else if (blinkPhase === 'closed') {
-                   if (e < 0.15) {
+                   if (e < 0.22) {
                        closedFrames++;
-                   } else if (closedFrames >= 2) {
+                   } else if (closedFrames >= 1) {
                        challengeComplete();
                    } else {
                        blinkPhase = 'open'; closedFrames = 0;

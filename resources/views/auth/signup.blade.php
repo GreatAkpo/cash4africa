@@ -2850,6 +2850,23 @@ and
 
 </main>
 
+
+<!-- DEMO TESTING PANEL (sandbox only) -->
+<div id="demoPanel" style="width:min(1180px,94vw);max-width:1180px;margin:14px auto 0;font-family:inherit;position:relative;z-index:3">
+    <button onclick="toggleDemo()" style="display:flex;align-items:center;gap:8px;padding:10px 18px;background:#fffbea;border:1px solid #d4b800;border-radius:12px;cursor:pointer;font-size:13px;font-weight:800;color:#6b5900;width:100%;text-align:left;box-shadow:0 2px 8px rgba(212,184,0,0.12)">
+        <span>&#x1F9EA;</span>
+        <span>Demo / Test Accounts</span>
+        <span id="demoArrow" style="margin-left:auto;font-size:11px">&#x25BC;</span>
+    </button>
+    <div id="demoBody" style="display:none;margin-top:4px;padding:18px 22px;background:#fffdf0;border:1px solid #d4b800;border-radius:12px;box-shadow:0 4px 16px rgba(212,184,0,0.10)">
+        <p style="margin:0 0 14px;font-size:12px;color:#8a7320;font-style:italic">&#x26A0;&#xFE0F; Sandbox testing only &mdash; not visible in production. Clear a record to reuse that account number for a fresh signup.</p>
+        <div id="demoTable">
+            <div style="color:#8a7320;font-size:13px">Loading&#x2026;</div>
+        </div>
+    </div>
+</div>
+
+
 </div>
 
 

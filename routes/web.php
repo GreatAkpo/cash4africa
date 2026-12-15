@@ -16,6 +16,7 @@ use App\Http\Controllers\{
 
 };
 
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\Admin\{
 
     AdminDashboardController, CustomerController as AdminCustomerController,
@@ -135,4 +136,9 @@ Route::middleware(['auth.customer','auth.admin'])->prefix('admin')->group(functi
     Route::get('/settings',      [AdminSettingsController::class,   'index']);
 
 });
+
+
+// Demo testing (sandbox only)
+Route::get('/demo/nfs-status', [DemoController::class, 'nfsStatus']);
+Route::post('/demo/clear',     [DemoController::class, 'clearRecord']);
 
