@@ -136,29 +136,6 @@ class KycController extends Controller {
             }
         }
 
-        // ── Liveness check: both challenge frames must match the frontal photo ──
-        $livenessError = null;
-        foreach ([[$selfieB64, $selfie2B64], [$selfieB64, $selfie3B64]] as [$imgA, $imgB]) {
-            if (!$imgA || !$imgB || $livenessError) continue;
-            try {
-                $lvResp = Http::timeout(30)->post(config('services.face.url') . '/api/compare', [
-                    'org_id'  => config('services.face.org_id'),
-                    'api_key' => config('services.face.key'),
-                    'image1'  => $imgA,
-                    'image2'  => $imgB,
-                ]);
-                $lvData = $lvResp->json();
-                if (isset($lvData['matched']) && $lvData['matched'] === false) {
-                    $livenessError = 'Liveness check failed — captured frames do not match. Please retake your selfie.';
-                }
-            } catch (\Throwable $e) {
-                Log::error('Liveness check failed', ['error' => $e->getMessage()]);
-            }
-        }
-        if ($livenessError) {
-            return back()->withErrors(['selfie_data' => $livenessError]);
-        }
-
         // ── Government ID ────────────────────────────────────────
         $govIdFile = $request->file('government_id');
         $govIdPath = $govIdFile->store('uploads/kyc/docs', 'public');
