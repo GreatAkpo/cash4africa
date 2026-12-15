@@ -161,17 +161,22 @@ class KycController extends Controller {
                     'image1' => $govIdB64,
                     'image2' => $selfieB64,
                 ]);
-                $faceData = $faceResp->json();
+                $faceData   = $faceResp->json();
                 $matched    = $faceData['matched']    ?? null;
                 $similarity = $faceData['similarity'] ?? 'n/a';
-                Log::info('Face compare result', ['matched' => $matched, 'similarity' => $similarity]);
-                if ($matched === false) {
+                Log::error('Face compare result', ['matched' => $matched, 'similarity' => $similarity]);
+                if ($matched !== true) {
                     return back()->withErrors(['selfie_data' =>
-                        'Face on your ID does not match your selfie (similarity: ' . $similarity . '). Please retake your selfie or use a clearer ID document.']);
+                        'We could not verify your face against your ID. Please retake your selfie or use a clearer ID image.']);
                 }
             } catch (\Throwable $e) {
-                Log::error('Face compare failed', ['error' => $e->getMessage()]);
+                Log::error('Face compare exception', ['error' => $e->getMessage()]);
+                return back()->withErrors(['selfie_data' =>
+                    'Identity verification is temporarily unavailable. Please try again shortly.']);
             }
+        } else {
+            return back()->withErrors(['government_id' =>
+                'Could not read your ID image. Please upload a clear JPG or PNG.']);
         }
 
         // ── Proof of address ─────────────────────────────────────
