@@ -8,12 +8,12 @@ class DemoController extends Controller
 {
     private const TEST_ACCOUNTS = [
         ['institution' => 'Zamtel', 'product_id' => 1665, 'nfs_reference' => '0750216868', 'expected_name' => 'aaa killian'],
-        ['institution' => 'Airtel', 'product_id' => 1642, 'nfs_reference' => '0971234567', 'expected_name' => 'TestFirst TestLast'],
-        ['institution' => 'MTN',    'product_id' => 1645, 'nfs_reference' => '0961234567', 'expected_name' => 'TestFirst TestLast'],
-        ['institution' => 'Zoona',  'product_id' => 1676, 'nfs_reference' => '0951234567', 'expected_name' => 'TestFirst TestLast'],
+        ['institution' => 'Airtel', 'product_id' => 1642, 'nfs_reference' => '0977654321', 'expected_name' => 'TestFirst TestLast'],
+        ['institution' => 'MTN',    'product_id' => 1645, 'nfs_reference' => '0968421097', 'expected_name' => 'TestFirst TestLast'],
+        ['institution' => 'Zoona',  'product_id' => 1676, 'nfs_reference' => '0953807264', 'expected_name' => 'TestFirst TestLast'],
     ];
 
-    private const CLEARABLE = ['0750216868', '0971234567', '0961234567', '0951234567'];
+    private const CLEARABLE = ['0750216868', '0977654321', '0968421097', '0953807264'];
 
     public function nfsStatus()
     {
