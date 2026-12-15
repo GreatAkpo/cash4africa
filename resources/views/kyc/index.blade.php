@@ -2578,7 +2578,7 @@ body.kyc-page{
                             </strong>
 
                             <small>
-                                JPG, PNG or PDF &mdash; max 5 MB.
+                                JPG or PNG only &mdash; max 5 MB. Clear and readable document.
                                 Clear and readable document.
                             </small>
 
