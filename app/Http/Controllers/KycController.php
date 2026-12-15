@@ -53,7 +53,7 @@ class KycController extends Controller {
             'id_number'       => 'required|string|max:60',
             'occupation'      => 'required|string|max:120',
             'source_of_funds' => 'required|string',
-            'government_id'   => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'government_id'   => 'required|file|mimes:jpg,jpeg,png|max:5120',
             'proof_address'   => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
             'selfie_data'     => 'required|string',
         ];
