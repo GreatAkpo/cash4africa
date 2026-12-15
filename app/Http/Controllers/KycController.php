@@ -76,6 +76,13 @@ class KycController extends Controller {
             $reference = $request->input('nfs_reference');
             $isZamtel  = ($productId === 1665);
 
+            // Uniqueness check — reject if already registered
+            $alreadyUsed = \App\Models\Customer::where('nfs_reference', $reference)->exists();
+            if ($alreadyUsed) {
+                return back()->withErrors(['nfs_reference' =>
+                    'This mobile/account number is already registered to another wallet.']);
+            }
+
             if ($isZamtel) {
                 $resp = $kazang->zamtelStep1($uuid, $reference);
                 if (empty($resp) || ($resp['response_code'] ?? '1') !== '0') {
@@ -201,6 +208,7 @@ class KycController extends Controller {
                         'country_code'        => $cc,
                         'residential_address' => $sd['residential_address'],
                         'account_type'        => $acct,
+                        'nfs_reference'       => request()->input('nfs_reference') ?: null,
                         'registration_status' => 'approved',
                     ]);
 
@@ -258,7 +266,10 @@ class KycController extends Controller {
         } else {
             // Existing authenticated user re-doing KYC
             $existingCustomer = Auth::user()->customer;
-            $existingCustomer->update(['registration_status' => 'approved']);
+            $existingCustomer->update([
+                'registration_status' => 'approved',
+                'nfs_reference'       => $request->input('nfs_reference') ?: null,
+            ]);
 
             $kycCase = KycCase::create([
                 'customer_id'       => $existingCustomer->id,
