@@ -3210,7 +3210,7 @@ function loadDemoStatus() {
                 var badge = row.in_use
                     ? '<span style="padding:4px 10px;border-radius:6px;background:#fde8e8;color:#a00;font-size:11px;font-weight:800">In Use</span>'
                     : '<span style="padding:4px 10px;border-radius:6px;background:#e8f5e9;color:#1b7e24;font-size:11px;font-weight:800">Free</span>';
-                var action = row.nfs_reference
+                var action = (row.in_use && row.nfs_reference)
                     ? '<button onclick="clearDemo(\'' + row.nfs_reference + '\',this)" style="padding:6px 16px;background:#d50b0b;color:#fff;border:0;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer">Clear</button>'
                     : '<span style="color:#ccc;font-size:13px">&mdash;</span>';
                 rows += '<tr style="border-bottom:1px solid #eef3ee">'
