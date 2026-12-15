@@ -2489,6 +2489,7 @@ body.kyc-page{
                     name="occupation"
                     type="text"
                     value="{{ old('occupation') }}"
+                    required
                 >
 
             </div>
