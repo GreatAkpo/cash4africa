@@ -2753,7 +2753,7 @@ and
 
             <button
                 type="button"
-                onclick="document.getElementById('registerForm').reset()"
+                onclick="document.querySelectorAll('#registerForm input:not([type=hidden]):not([type=checkbox]), #registerForm select, #registerForm textarea').forEach(function(el){el.value=''; if(el.tagName==='SELECT'){el.selectedIndex=0;}}); document.querySelectorAll('#registerForm input[type=checkbox]').forEach(function(el){el.checked=false;});"
                 style="height:54px;padding:0 22px;border:1.5px solid #d0ddd1;border-radius:14px;background:#fff;color:#536057;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;transition:border-color .2s,color .2s"
                 onmouseover="this.style.borderColor='#118c1c';this.style.color='#118c1c'"
                 onmouseout="this.style.borderColor='#d0ddd1';this.style.color='#536057'"
