@@ -155,9 +155,12 @@ class KycController extends Controller {
                     'image2' => $selfieB64,
                 ]);
                 $faceData = $faceResp->json();
-                if (isset($faceData['matched']) && $faceData['matched'] === false) {
+                $matched    = $faceData['matched']    ?? null;
+                $similarity = $faceData['similarity'] ?? 'n/a';
+                Log::info('Face compare result', ['matched' => $matched, 'similarity' => $similarity]);
+                if ($matched === false) {
                     return back()->withErrors(['selfie_data' =>
-                        'Face on your ID does not match your selfie (similarity: ' . ($faceData['similarity'] ?? 'n/a') . '). Please retake your selfie or use a clearer ID document.']);
+                        'Face on your ID does not match your selfie (similarity: ' . $similarity . '). Please retake your selfie or use a clearer ID document.']);
                 }
             } catch (\Throwable $e) {
                 Log::error('Face compare failed', ['error' => $e->getMessage()]);
