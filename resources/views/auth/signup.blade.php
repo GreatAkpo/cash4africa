@@ -2305,7 +2305,14 @@ and
         </span>
     </summary>
     <div style="padding:18px 22px;border-top:1px solid #2a2a2a">
-        <p style="margin:0 0 14px;font-size:12px;color:#9e9e9e;line-height:1.6">Use these numbers on the KYC page. <strong style="color:#e8f5e9">Clear</strong> wipes all records for that number (including the user account) so you can sign up fresh.</p>
+        <p style="margin:0 0 6px;font-size:12px;color:#9e9e9e;line-height:1.6">
+            <strong style="color:#ffd52a">&#x26A0; Zamtel only is active for testing at this time.</strong>
+            Airtel, MTN and Zoona are listed but not yet connected — use number <span style="font-family:monospace;color:#ffd52a">0750216868</span> (Zamtel) on the KYC page.
+        </p>
+        <p style="margin:0 0 14px;font-size:12px;color:#9e9e9e;line-height:1.6">
+            <strong style="color:#e8f5e9">How to test:</strong> Sign up with any name that includes <em style="color:#ccc">aaa killian</em> (the name on the test account), enter <span style="font-family:monospace;color:#ffd52a">0750216868</span> as your Zamtel number on the KYC page, then complete the selfie + ID upload.
+            Hit <strong style="color:#e8f5e9">Clear</strong> below to wipe all records and start fresh.
+        </p>
         <div id="demoTable" style="font-size:13px;color:#9e9e9e">Loading&#x2026;</div>
     </div>
 </details>
