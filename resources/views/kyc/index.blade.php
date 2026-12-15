@@ -2561,7 +2561,7 @@ body.kyc-page{
                         name="government_id"
                         id="govIdInput"
                         required
-                        accept=".jpg,.jpeg,.png,.pdf"
+                        accept=".jpg,.jpeg,.png"
                         onchange="checkFileSize(this)"
                     >
 
@@ -2578,8 +2578,7 @@ body.kyc-page{
                             </strong>
 
                             <small>
-                                JPG or PNG only &mdash; max 5 MB. Clear and legible image.
-                                Clear and readable document.
+                                JPG or PNG only &mdash; max 5 MB. Clear and readable image.
                             </small>
 
                         </div>
