@@ -2306,8 +2306,8 @@ and
     </summary>
     <div style="padding:18px 22px;border-top:1px solid #2a2a2a">
         <p style="margin:0 0 14px;font-size:12px;color:#9e9e9e;line-height:1.6">
-            <strong style="color:#ffd52a">&#x26A0; Zamtel only is active for testing at this time.</strong>
-            Use the supplied account number and name to pass the KYC test.
+            Use the supplied name and account number to pass the KYC test.
+            Blank details mean that institution cannot be tested yet.
             <strong style="color:#e8f5e9">Clear</strong> wipes all records so you can sign up fresh.
         </p>
         <div id="demoTable" style="font-size:13px;color:#9e9e9e">Loading&#x2026;</div>
