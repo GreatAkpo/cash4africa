@@ -5,7 +5,7 @@ $isAdminArea = $isAdmin;
 
 <aside class="sidebar">
     <div class="sidebar-brand">
-        <a class="brand-logo-lockup" href="<?= $isAdminArea ? 'admin.php' : 'dashboard.php' ?>">
+        <a class="brand-logo-lockup" href="{{ $isAdminArea ? '/admin' : '/dashboard' }}">
             <img src="assets/img/cash4africa-logo.png" alt="Cash4Africa">
         </a>
     </div>

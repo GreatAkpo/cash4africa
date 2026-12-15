@@ -336,7 +336,7 @@
 
                 <a
                     class="btn btn-secondary full mt-18"
-                    href="beneficiaries.php"
+                    href="/beneficiaries"
                 >
                     Manage beneficiaries
                 </a>

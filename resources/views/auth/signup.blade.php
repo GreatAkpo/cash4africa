@@ -2304,7 +2304,7 @@ and
     <div class="c4a-top">
 
         <a
-            href="index.php"
+            href="/"
             class="c4a-back"
         >
             ← Back

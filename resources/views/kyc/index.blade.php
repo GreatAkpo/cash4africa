@@ -2114,7 +2114,7 @@ body.kyc-page{
 
         <a
             class="kyc-back"
-            href="otp.php"
+            href="/otp"
         >
             ← Verification
         </a>
