@@ -2773,7 +2773,7 @@ body.kyc-page{
 
            const CHALLENGES = ['blink', 'turn_left', 'turn_right'];
            const LABELS = {
-               blink:      '\u{1F60C}  Blink slowly',
+               blink:      '\u{1F60C}  Blink',
                turn_left:  '\u2190  Turn your head left',
                turn_right: 'Turn your head right  \u2192'
            };
