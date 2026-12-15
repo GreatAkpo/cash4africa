@@ -66,7 +66,7 @@ $isAdminArea = $isAdmin;
         @endif
     </nav>
 
-    <?php include __DIR__ . '/account-requirements.php'; ?>
+    @includeIf('partials.account-requirements')
 
     <div class="sidebar-footer">
         @if(isset($isAdmin) && $isAdmin)
