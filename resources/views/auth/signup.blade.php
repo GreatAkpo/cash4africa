@@ -2287,13 +2287,21 @@ and
 
 
 <!-- DEMO PANEL (sandbox only) -->
+<style>
+#demoDetails summary::-webkit-details-marker { display:none; }
+#demoDetails[open] .demo-chevron { transform:rotate(180deg); }
+.demo-chevron { transition:transform 0.2s ease; display:inline-block; }
+</style>
 <div style="width:100%;padding:16px 20px 0;position:relative;z-index:10;box-sizing:border-box">
 <div style="width:min(1180px,94vw);margin:0 auto">
 <details id="demoDetails" style="background:#ffffff;border:1px solid #c8d8ca;border-radius:18px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08)">
-    <summary onclick="if(!this.parentElement.open)loadDemoStatus()" style="padding:14px 22px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:#263129;list-style:none;-webkit-appearance:none;user-select:none;background:linear-gradient(145deg,#f8fdf8,#edf7ed)">
+    <summary style="padding:14px 22px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:#263129;list-style:none;-webkit-appearance:none;user-select:none;background:linear-gradient(145deg,#f8fdf8,#edf7ed)">
         <span style="font-size:15px">&#x1F9EA;</span>
         <span>Demo / Sandbox Test Accounts</span>
-        <span style="margin-left:auto;padding:4px 11px;border-radius:999px;background:#118c1c;color:#fff;font-size:11px;font-weight:800;letter-spacing:0.2px">Sandbox only</span>
+        <span style="margin-left:auto;display:flex;align-items:center;gap:10px">
+            <span style="padding:4px 11px;border-radius:999px;background:#118c1c;color:#fff;font-size:11px;font-weight:800;letter-spacing:0.2px">Sandbox only</span>
+            <span class="demo-chevron" style="font-size:14px;color:#536057">&#x25BC;</span>
+        </span>
     </summary>
     <div style="padding:18px 22px;border-top:1px solid #ddeadd">
         <p style="margin:0 0 14px;font-size:12px;color:#6d786f;line-height:1.6">Use these numbers on the KYC page. <strong>Clear</strong> wipes all records for that number (including the user account) so you can sign up fresh with the same number.</p>
@@ -3192,7 +3200,7 @@ function loadDemoStatus() {
                 var badge = row.in_use
                     ? '<span style="padding:4px 10px;border-radius:6px;background:#fde8e8;color:#a00;font-size:11px;font-weight:800">In Use</span>'
                     : '<span style="padding:4px 10px;border-radius:6px;background:#e8f5e9;color:#1b7e24;font-size:11px;font-weight:800">Free</span>';
-                var action = (row.in_use && row.nfs_reference)
+                var action = row.nfs_reference
                     ? '<button onclick="clearDemo(\'' + row.nfs_reference + '\',this)" style="padding:6px 16px;background:#d50b0b;color:#fff;border:0;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer">Clear</button>'
                     : '<span style="color:#ccc;font-size:13px">&mdash;</span>';
                 rows += '<tr style="border-bottom:1px solid #eef3ee">'
