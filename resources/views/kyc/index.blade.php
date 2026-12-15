@@ -3002,12 +3002,12 @@ body.kyc-page{
 
            function checkBlink(lm) {
                const e = (eyeAR(lm, LE) + eyeAR(lm, RE)) / 2;
-               if (blinkPhase === 'open' && e < 0.15) {
+               if (blinkPhase === 'open' && e < 0.22) {
                    blinkPhase = 'closed'; closedFrames = 1;
                } else if (blinkPhase === 'closed') {
-                   if (e < 0.15) {
+                   if (e < 0.22) {
                        closedFrames++;
-                   } else if (closedFrames >= 2) {
+                   } else if (closedFrames >= 1) {
                        challengeComplete();
                    } else {
                        blinkPhase = 'open'; closedFrames = 0;
