@@ -52,6 +52,8 @@ class DemoController extends Controller
             DB::table('users')->where('id', $userId)->delete();
         }
 
+        session()->forget(['signup_draft', 'otp_pending']);
+
         return response()->json(['success' => true, 'message' => 'Cleared.']);
     }
 }
