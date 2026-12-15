@@ -2295,18 +2295,18 @@ and
 </style>
 <div style="width:100%;padding:16px 20px 0;position:relative;z-index:10;box-sizing:border-box">
 <div style="width:min(1180px,94vw);margin:0 auto">
-<details id="demoDetails" style="background:#ffffff;border:1px solid #c8d8ca;border-radius:18px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08)">
-    <summary style="padding:14px 22px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:#263129;list-style:none;-webkit-appearance:none;user-select:none;background:linear-gradient(145deg,#f8fdf8,#edf7ed)">
+<details id="demoDetails" style="background:#111;border:1px solid #333;border-radius:18px;overflow:hidden;box-shadow:0 6px 32px rgba(0,0,0,0.35)">
+    <summary style="padding:14px 22px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:#e8f5e9;list-style:none;-webkit-appearance:none;user-select:none;background:#1a1a1a">
         <span style="font-size:15px">&#x1F9EA;</span>
         <span>Demo / Sandbox Test Accounts</span>
         <span style="margin-left:auto;display:flex;align-items:center;gap:10px">
             <span style="padding:4px 11px;border-radius:999px;background:#118c1c;color:#fff;font-size:11px;font-weight:800;letter-spacing:0.2px">Sandbox only</span>
-            <span class="demo-chevron" style="font-size:14px;color:#536057">&#x25BC;</span>
+            <span class="demo-chevron" style="font-size:14px;color:#888">&#x25BC;</span>
         </span>
     </summary>
-    <div style="padding:18px 22px;border-top:1px solid #ddeadd">
-        <p style="margin:0 0 14px;font-size:12px;color:#6d786f;line-height:1.6">Use these numbers on the KYC page. <strong>Clear</strong> wipes all records for that number (including the user account) so you can sign up fresh with the same number.</p>
-        <div id="demoTable" style="font-size:13px;color:#6d786f">Loading&#x2026;</div>
+    <div style="padding:18px 22px;border-top:1px solid #2a2a2a">
+        <p style="margin:0 0 14px;font-size:12px;color:#9e9e9e;line-height:1.6">Use these numbers on the KYC page. <strong style="color:#e8f5e9">Clear</strong> wipes all records for that number (including the user account) so you can sign up fresh.</p>
+        <div id="demoTable" style="font-size:13px;color:#9e9e9e">Loading&#x2026;</div>
     </div>
 </details>
 </div>
@@ -3205,30 +3205,30 @@ function loadDemoStatus() {
             var rows = '';
             data.forEach(function(row) {
                 var numCell = row.nfs_reference
-                    ? '<td style="padding:10px 12px;font-family:monospace;font-size:13px;letter-spacing:0.5px;color:#263129">' + row.nfs_reference + '</td>'
-                    : '<td style="padding:10px 12px;color:#bbb;font-style:italic;font-size:12px">No test number</td>';
+                    ? '<td style="padding:10px 12px;font-family:monospace;font-size:13px;letter-spacing:0.5px;color:#ffd52a">' + row.nfs_reference + '</td>'
+                    : '<td style="padding:10px 12px;color:#555;font-style:italic;font-size:12px">No test number</td>';
                 var badge = row.in_use
                     ? '<span style="padding:4px 10px;border-radius:6px;background:#fde8e8;color:#a00;font-size:11px;font-weight:800">In Use</span>'
                     : '<span style="padding:4px 10px;border-radius:6px;background:#e8f5e9;color:#1b7e24;font-size:11px;font-weight:800">Free</span>';
                 var action = (row.in_use && row.nfs_reference)
                     ? '<button onclick="clearDemo(\'' + row.nfs_reference + '\',this)" style="padding:6px 16px;background:#d50b0b;color:#fff;border:0;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer">Clear</button>'
                     : '<span style="color:#ccc;font-size:13px">&mdash;</span>';
-                rows += '<tr style="border-bottom:1px solid #eef3ee">'
-                    + '<td style="padding:10px 12px;font-weight:800;color:#263129">' + row.institution + '</td>'
+                rows += '<tr style="border-bottom:1px solid #2a2a2a">'
+                    + '<td style="padding:10px 12px;font-weight:800;color:#e8f5e9">' + row.institution + '</td>'
                     + numCell
-                    + '<td style="padding:10px 12px;color:#536057">' + row.expected_name + '</td>'
+                    + '<td style="padding:10px 12px;color:#aaa">' + row.expected_name + '</td>'
                     + '<td style="padding:10px 12px">' + badge + '</td>'
                     + '<td style="padding:10px 12px">' + action + '</td>'
                     + '</tr>';
             });
             document.getElementById('demoTable').innerHTML =
                 '<table style="width:100%;border-collapse:collapse">'
-                + '<thead><tr style="background:#f4faf3;border-bottom:2px solid #d0ddd1">'
-                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#536057;letter-spacing:0.4px">Institution</th>'
-                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#536057;letter-spacing:0.4px">Account Number</th>'
-                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#536057;letter-spacing:0.4px">Expected Name</th>'
-                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#536057;letter-spacing:0.4px">Status</th>'
-                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#536057;letter-spacing:0.4px">Action</th>'
+                + '<thead><tr style="background:#222;border-bottom:2px solid #333">'
+                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Institution</th>'
+                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Account Number</th>'
+                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Expected Name</th>'
+                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Status</th>'
+                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Action</th>'
                 + '</tr></thead><tbody>' + rows + '</tbody></table>';
         })
         .catch(function() {
