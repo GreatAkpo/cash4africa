@@ -989,11 +989,12 @@ body.c4a-page a {
 
     grid-template-columns:
         minmax(0, 1fr)
+        auto
         auto;
 
     align-items: center;
 
-    gap: 18px;
+    gap: 12px;
 
     margin-top: 22px;
 }
@@ -2750,6 +2751,15 @@ and
                 Next →
             </button>
 
+            <button
+                type="button"
+                onclick="document.getElementById('registerForm').reset()"
+                style="height:54px;padding:0 22px;border:1.5px solid #d0ddd1;border-radius:14px;background:#fff;color:#536057;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;transition:border-color .2s,color .2s"
+                onmouseover="this.style.borderColor='#118c1c';this.style.color='#118c1c'"
+                onmouseout="this.style.borderColor='#d0ddd1';this.style.color='#536057'"
+            >
+                Clear
+            </button>
 
             <div class="c4a-login">
 
@@ -3236,7 +3246,17 @@ function clearDemo(ref, btn) {
         body: JSON.stringify({ nfs_reference: ref })
     })
     .then(function(r){ return r.json(); })
-    .then(function(d) { if (d.success) loadDemoStatus(); else { btn.textContent = 'Error'; btn.style.background = '#888'; } })
+    .then(function(d) {
+        if (d.success) {
+            btn.textContent = '✓ Cleared';
+            btn.style.background = '#118c1c';
+            setTimeout(function(){ loadDemoStatus(); }, 1200);
+        } else {
+            btn.textContent = 'Error';
+            btn.style.background = '#888';
+            btn.disabled = false;
+        }
+    })
     .catch(function() { btn.textContent = 'Error'; btn.disabled = false; });
 }
 
