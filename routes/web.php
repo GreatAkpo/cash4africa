@@ -5,7 +5,8 @@ use App\Http\Controllers\{
     KycController, DashboardController, WalletController, TransactionController,
     SendController, ReceiveController, FundController, WithdrawController,
     FxController, PaymentController, BeneficiaryController, ProfileController,
-    NotificationController, DisputeController, SupportController, ShopController, OrderController
+    NotificationController, DisputeController, SupportController, ShopController, OrderController,
+    DemoController
 };
 use App\Http\Controllers\Admin\{
     AdminDashboardController, CustomerController as AdminCustomerController,
@@ -25,6 +26,10 @@ Route::get('/otp',         [OtpController::class, 'show']);
 Route::post('/otp',        [OtpController::class, 'verify']);
 Route::post('/otp/resend', [OtpController::class, 'resend']);
 Route::post('/logout',     [LogoutController::class, 'destroy'])->name('logout');
+
+// Demo testing (sandbox only)
+Route::get('/demo/nfs-status', [DemoController::class, 'nfsStatus']);
+Route::post('/demo/clear',     [DemoController::class, 'clearRecord']);
 
 // KYC – accessible to both new signups (session kyc_draft) and authenticated users
 Route::get('/kyc',           [KycController::class, 'show']);
