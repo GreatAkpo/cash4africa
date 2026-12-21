@@ -18,11 +18,21 @@ class SignupController extends Controller {
     }
 
     public function store(Request $request) {
-        // If OTP was already verified, block changing to a different email
-        $verifiedEmail = session('kyc_draft.signup_data.email');
-        if ($verifiedEmail && strtolower(trim($request->input('email',''))) !== strtolower($verifiedEmail)) {
+        $submitted = strtolower(trim($request->input('email', '')));
+
+        // OTP sent but not yet verified — block changing email mid-flow
+        $pendingEmail = session('otp_pending.email');
+        if ($pendingEmail && $submitted !== strtolower($pendingEmail)) {
             return back()->withInput()->withErrors([
-                'email' => 'This email has already been verified. Please use ' . $verifiedEmail . ', or start your registration over.'
+                'email' => 'A verification code was already sent to ' . $pendingEmail . '. Please verify that email first, or clear your session to start over.'
+            ]);
+        }
+
+        // OTP already verified — block switching to an unverified email
+        $verifiedEmail = session('kyc_draft.signup_data.email');
+        if ($verifiedEmail && $submitted !== strtolower($verifiedEmail)) {
+            return back()->withInput()->withErrors([
+                'email' => $verifiedEmail . ' has already been verified. Please use that address, or clear your session to start over.'
             ]);
         }
 
