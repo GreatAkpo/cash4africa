@@ -2493,14 +2493,21 @@ and
                     id="email"
                     name="email"
                     type="email"
-                    value=""
+                    value="{{ $draft['email'] ?? '' }}"
                     required
                     autocomplete="email"
+                    @if($emailLocked ?? false) readonly style="background:#f4f7f4;color:#6d786f;cursor:not-allowed" @endif
                 >
 
+                @if($emailLocked ?? false)
+                <small style="display:block;margin-top:7px;color:#087313;font-size:12px">
+                    🔒 Email verified — this address cannot be changed.
+                </small>
+                @else
                 <small style="display:block;margin-top:7px;color:#6d786f;font-size:12px">
                     ✉ A verification code will be sent to this address — make sure it's one you can access.
                 </small>
+                @endif
 
             </div>
 

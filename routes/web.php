@@ -26,9 +26,9 @@ Route::post('/otp',        [OtpController::class, 'verify']);
 Route::post('/otp/resend', [OtpController::class, 'resend']);
 Route::post('/logout',     [LogoutController::class, 'destroy'])->name('logout');
 
-// KYC – post-signup, pre-dashboard
-Route::get('/kyc',           [KycController::class, 'show'])->middleware('auth.customer');
-Route::post('/kyc/process',  [KycController::class, 'process'])->middleware('auth.customer');
+// KYC – accessible to both new signups (session kyc_draft) and authenticated users
+Route::get('/kyc',           [KycController::class, 'show']);
+Route::post('/kyc/process',  [KycController::class, 'process']);
 
 // Customer area
 Route::middleware('auth.customer')->group(function () {

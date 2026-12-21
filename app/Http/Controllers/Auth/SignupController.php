@@ -12,9 +12,10 @@ use Illuminate\Support\Facades\Mail;
 class SignupController extends Controller {
 
     public function show() {
-        $countries = DB::table('countries')->where('active',1)->orderBy('sort_order')->get();
-        $draft     = session('signup_draft', []);
-        return view('auth.signup', compact('countries', 'draft'));
+        $countries   = DB::table('countries')->where('active',1)->orderBy('sort_order')->get();
+        $draft       = session('signup_draft', []);
+        $emailLocked = session()->has('otp_pending') || session()->has('kyc_draft');
+        return view('auth.signup', compact('countries', 'draft', 'emailLocked'));
     }
 
     public function store(Request $request) {
