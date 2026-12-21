@@ -13,6 +13,7 @@
 
 <title>Verify | Cash4Africa</title>
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="icon" type="image/png" href="assets/img/cash4africa-logo.png">
 
 <link
     rel="stylesheet"
@@ -1948,9 +1949,25 @@ body.otp-page{
 
             <div>
                 Code expires in <strong id="otpCountdown">10:00</strong>.
-                Check your spam folder if you don't see it.
             </div>
 
+        </div>
+
+        <div style="
+            margin-top:12px;
+            padding:11px 16px;
+            border-radius:11px;
+            background:#fff8e1;
+            border:1px solid #ffe082;
+            color:#7a5800;
+            font-size:12px;
+            font-weight:700;
+            display:flex;
+            align-items:center;
+            gap:9px;
+        ">
+            <span style="font-size:18px;line-height:1">📬</span>
+            <span>Can't find the email? <strong>Check your spam / junk folder</strong> — it may have landed there.</span>
         </div>
 
 
