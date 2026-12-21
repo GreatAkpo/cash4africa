@@ -2493,7 +2493,7 @@ and
                     id="email"
                     name="email"
                     type="email"
-                    value="{{ $draft['email'] ?? '' }}"
+                    value=""
                     required
                     autocomplete="email"
                 >
