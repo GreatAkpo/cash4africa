@@ -25,7 +25,7 @@
 
         <!-- Logo circle -->
         <div style="display:inline-block;width:72px;height:72px;background:#ffffff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden;margin-bottom:16px">
-          <img src="cid:cash4africa-logo.png"
+          <img src="https://cash4africa.megamediamanager.com/assets/img/cash4africa-logo.png"
                alt="Cash4Africa"
                width="72" height="72"
                style="display:block;width:72px;height:72px;object-fit:contain">
