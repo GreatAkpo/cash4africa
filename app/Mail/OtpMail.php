@@ -24,6 +24,18 @@ class OtpMail extends Mailable {
     }
 
     public function content(): Content {
-        return new Content(view: 'emails.otp');
+        return new Content(
+            view: 'emails.otp',
+            with: ['logoCid' => 'cash4africa-logo'],
+        );
+    }
+
+    public function attachments(): array {
+        return [
+            \Illuminate\Mail\Mailables\Attachment::fromPath(public_path('assets/img/cash4africa-logo.png'))
+                ->as('cash4africa-logo.png')
+                ->withMime('image/png')
+                ->inline('cash4africa-logo'),
+        ];
     }
 }
