@@ -1878,24 +1878,25 @@ body.otp-page{
 
     <!-- VERIFICATION FORM -->
 
-    @csrf
-        @if($errors->any())
-        <div style="background:#fff0f0;border:1px solid #f5c2c7;border-radius:12px;padding:14px 18px;margin-bottom:16px;color:#842029;text-align:center">
-            @foreach($errors->all() as $e)⚠ {{ $e }}<br>@endforeach
-        </div>
-        @endif
-        @if($demoOtp)
-        <div style="background:#fffbe6;border:1px solid #ffd52a;border-radius:12px;padding:12px 16px;margin-bottom:16px;text-align:center;font-size:14px">
-            <strong>Demo – your code: <span style="font-size:22px;letter-spacing:4px;color:#087313">{{ $demoOtp }}</span></strong><br>
-            <small>(Code also sent to {{ $email ?? 'your email' }}.)</small>
-        </div>
-        @endif
-<form
+    @if($errors->any())
+    <div style="background:#fff0f0;border:1px solid #f5c2c7;border-radius:12px;padding:14px 18px;margin-bottom:16px;color:#842029;text-align:center">
+        @foreach($errors->all() as $e)⚠ {{ $e }}<br>@endforeach
+    </div>
+    @endif
+    @if($demoOtp)
+    <div style="background:#fffbe6;border:1px solid #ffd52a;border-radius:12px;padding:12px 16px;margin-bottom:16px;text-align:center;font-size:14px">
+        <strong>Demo – your code: <span style="font-size:22px;letter-spacing:4px;color:#087313">{{ $demoOtp }}</span></strong><br>
+        <small>(Code also sent to {{ $email ?? 'your email' }}.)</small>
+    </div>
+    @endif
+
+    <form
         action="/otp?mode={{ $mode }}"
         method="post"
         class="otp-form"
         id="otpForm"
     >
+    @csrf
 
 
         <label
