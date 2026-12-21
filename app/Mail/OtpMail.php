@@ -3,7 +3,10 @@ namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Symfony\Component\Mime\Part\DataPart;
 
 class OtpMail extends Mailable {
     use Queueable, SerializesModels;
@@ -14,19 +17,23 @@ class OtpMail extends Mailable {
         public string $mode
     ) {}
 
-    public function build(): static {
+    public function envelope(): Envelope {
         $subject = $this->mode === 'login'
             ? 'Your Cash4Africa sign-in code'
             : 'Verify your Cash4Africa account';
+        return new Envelope(subject: $subject);
+    }
 
-        $logoCid = $this->embedData(
-            file_get_contents(public_path('assets/img/cash4africa-logo.png')),
-            'cash4africa-logo.png',
-            'image/png'
-        );
+    public function content(): Content {
+        $this->withSymfonyMessage(function ($msg) {
+            $part = (new DataPart(
+                file_get_contents(public_path('assets/img/cash4africa-logo.png')),
+                'cash4africa-logo.png',
+                'image/png'
+            ))->asInline();
+            $msg->getBody()->addPart($part);
+        });
 
-        return $this
-            ->subject($subject)
-            ->view('emails.otp', ['logoCid' => $logoCid]);
+        return new Content(view: 'emails.otp');
     }
 }
