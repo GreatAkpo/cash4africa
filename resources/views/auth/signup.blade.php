@@ -2498,6 +2498,10 @@ and
                     autocomplete="email"
                 >
 
+                <small style="display:block;margin-top:7px;color:#6d786f;font-size:12px">
+                    ✉ A verification code will be sent to this address — make sure it's one you can access.
+                </small>
+
             </div>
 
 

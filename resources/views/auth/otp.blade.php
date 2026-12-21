@@ -12,6 +12,7 @@
 >
 
 <title>Verify | Cash4Africa</title>
+<meta name="csrf-token" content="{{ csrf_token() }}">
 
 <link
     rel="stylesheet"
@@ -1791,8 +1792,8 @@ body.otp-page{
 
 
         <p>
-            Enter the six-digit verification code
-            sent to your verified contact channel.
+            Enter the six-digit verification code sent to
+            <strong>{{ $email ?? 'your email address' }}</strong>.
         </p>
 
     </div>
@@ -1885,7 +1886,7 @@ body.otp-page{
         @if($demoOtp)
         <div style="background:#fffbe6;border:1px solid #ffd52a;border-radius:12px;padding:12px 16px;margin-bottom:16px;text-align:center;font-size:14px">
             <strong>Demo – your code: <span style="font-size:22px;letter-spacing:4px;color:#087313">{{ $demoOtp }}</span></strong><br>
-            <small>(Production would send this via SMS / email.)</small>
+            <small>(Code also sent to {{ $email ?? 'your email' }}.)</small>
         </div>
         @endif
 <form
@@ -1914,7 +1915,7 @@ body.otp-page{
                 inputmode="numeric"
                 pattern="[0-9]{6}"
                 maxlength="6"
-                value="{{ $demoOtp ?? '' }}"
+                value=""
                 autocomplete="one-time-code"
                 required
             >
@@ -1941,19 +1942,13 @@ body.otp-page{
 
 
 
-        <!-- DEMO NOTICE -->
-
         <div class="otp-notice">
 
-            <div class="otp-notice-icon">
-                i
-            </div>
+            <div class="otp-notice-icon">✉</div>
 
             <div>
-                Demo code is pre-filled for this clickable prototype.
-                In production, verification codes should expire,
-                have attempt limits and invalidate previous codes
-                after a resend.
+                Code expires in <strong id="otpCountdown">10:00</strong>.
+                Check your spam folder if you don't see it.
             </div>
 
         </div>
@@ -1977,18 +1972,19 @@ body.otp-page{
 
     <!-- RESEND -->
 
-    <p class="otp-resend">
+    <p class="otp-resend" id="resendWrap">
 
         Didn't receive the code?
 
-        <a
-            href="#"
-            id="resendCode"
-        >
-            Resend code
-        </a>
+        <a href="#" id="resendCode">Resend email</a>
+
+        <span id="resendCooldown" style="display:none;color:#8a948c">
+            Resend available in <strong id="resendTimer">60</strong>s
+        </span>
 
     </p>
+
+    <div id="resendMsg" style="display:none;margin-top:10px;text-align:center;font-size:12px;color:#087313;font-weight:700"></div>
 
 
 </section>
@@ -2194,49 +2190,120 @@ body.otp-page{
 
 
 /* ============================================================
-   RESEND DEMO
+   COUNTDOWN TIMER + RESEND
    ============================================================ */
 
 (function(){
 
-    const resend =
-        document.getElementById(
-            "resendCode"
-        );
+    const countdownEl  = document.getElementById('otpCountdown');
+    const verifyBtn    = document.getElementById('verifyButton');
+    const codeInput    = document.getElementById('verificationCode');
+    const resendLink   = document.getElementById('resendCode');
+    const resendCool   = document.getElementById('resendCooldown');
+    const resendTimer  = document.getElementById('resendTimer');
+    const resendMsg    = document.getElementById('resendMsg');
 
+    let msLeft = {{ $expiresInMs ?? 600000 }};
+    let cooldownActive = false;
 
-    if(!resend){
-        return;
-    }
-
-
-    resend.addEventListener(
-        "click",
-        function(event){
-
-            event.preventDefault();
-
-
-            if(
-                typeof prototypeNotice ===
-                "function"
-            ){
-
-                prototypeNotice(
-                    "A new verification code would be sent and the previous code invalidated."
-                );
-
+    // ── Main countdown ──────────────────────────────────────
+    function tick() {
+        msLeft -= 1000;
+        if (msLeft <= 0) {
+            msLeft = 0;
+            if (countdownEl) countdownEl.textContent = '00:00';
+            if (verifyBtn) {
+                verifyBtn.disabled = true;
+                verifyBtn.textContent = 'Code expired — request a new one';
+                verifyBtn.style.opacity = '.5';
             }
-            else{
-
-                alert(
-                    "A new verification code would be sent and the previous code invalidated."
-                );
-
-            }
-
+            if (codeInput) codeInput.disabled = true;
+            return;
         }
-    );
+        const mins = String(Math.floor(msLeft / 60000)).padStart(2,'0');
+        const secs = String(Math.floor((msLeft % 60000) / 1000)).padStart(2,'0');
+        if (countdownEl) countdownEl.textContent = mins + ':' + secs;
+        if (msLeft <= 60000 && countdownEl) countdownEl.style.color = '#d50b0b';
+        setTimeout(tick, 1000);
+    }
+    if (msLeft > 0) setTimeout(tick, 1000);
+
+    // ── Resend link ──────────────────────────────────────────
+    if (!resendLink) return;
+
+    resendLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (cooldownActive) return;
+
+        resendLink.style.pointerEvents = 'none';
+        resendLink.style.opacity = '.5';
+        resendLink.textContent = 'Sending...';
+
+        fetch('/otp/resend', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content
+                    || document.querySelector('input[name=_token]')?.value || ''
+            }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                // Reset main countdown
+                msLeft = data.expiresInMs || 600000;
+                if (countdownEl) countdownEl.style.color = '';
+                if (verifyBtn) {
+                    verifyBtn.disabled = false;
+                    verifyBtn.textContent = 'Verify & continue →';
+                    verifyBtn.style.opacity = '1';
+                }
+                if (codeInput) {
+                    codeInput.disabled = false;
+                    codeInput.value = '';
+                    codeInput.focus();
+                }
+                tick();
+
+                // Show confirmation message
+                if (resendMsg) {
+                    resendMsg.textContent = '✓ A new code has been sent to your email.';
+                    resendMsg.style.display = 'block';
+                    setTimeout(() => { resendMsg.style.display = 'none'; }, 5000);
+                }
+
+                // 60-second cooldown before resend can be clicked again
+                cooldownActive = true;
+                resendLink.style.display = 'none';
+                if (resendCool) resendCool.style.display = 'inline';
+                let cd = 60;
+                if (resendTimer) resendTimer.textContent = cd;
+                const cdInt = setInterval(() => {
+                    cd--;
+                    if (resendTimer) resendTimer.textContent = cd;
+                    if (cd <= 0) {
+                        clearInterval(cdInt);
+                        cooldownActive = false;
+                        resendLink.style.display = 'inline';
+                        resendLink.style.pointerEvents = '';
+                        resendLink.style.opacity = '1';
+                        resendLink.textContent = 'Resend email';
+                        if (resendCool) resendCool.style.display = 'none';
+                    }
+                }, 1000);
+            } else {
+                resendLink.style.pointerEvents = '';
+                resendLink.style.opacity = '1';
+                resendLink.textContent = 'Resend email';
+                alert(data.msg || 'Could not resend. Please try again.');
+            }
+        })
+        .catch(() => {
+            resendLink.style.pointerEvents = '';
+            resendLink.style.opacity = '1';
+            resendLink.textContent = 'Resend email';
+        });
+    });
 
 })();
 

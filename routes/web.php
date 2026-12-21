@@ -21,9 +21,10 @@ Route::get('/signup',  [SignupController::class, 'show']);
 Route::post('/signup', [SignupController::class, 'store']);
 Route::get('/login',   [LoginController::class,  'show'])->name('login');
 Route::post('/login',  [LoginController::class,  'store']);
-Route::get('/otp',     [OtpController::class,    'show']);
-Route::post('/otp',    [OtpController::class,    'verify']);
-Route::post('/logout', [LogoutController::class, 'destroy'])->name('logout');
+Route::get('/otp',         [OtpController::class, 'show']);
+Route::post('/otp',        [OtpController::class, 'verify']);
+Route::post('/otp/resend', [OtpController::class, 'resend']);
+Route::post('/logout',     [LogoutController::class, 'destroy'])->name('logout');
 
 // KYC – post-signup, pre-dashboard
 Route::get('/kyc',           [KycController::class, 'show'])->middleware('auth.customer');

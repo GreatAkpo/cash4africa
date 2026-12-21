@@ -2,15 +2,18 @@
 namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Helpers\C4A;
+use App\Mail\OtpMail;
+use App\Models\OtpRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 class SignupController extends Controller {
 
     public function show() {
         $countries = DB::table('countries')->where('active',1)->orderBy('sort_order')->get();
-        $draft = session('signup_draft', []);
+        $draft     = session('signup_draft', []);
         return view('auth.signup', compact('countries', 'draft'));
     }
 
@@ -29,7 +32,17 @@ class SignupController extends Controller {
 
         $otp = C4A::genOtp();
 
-        // Store everything in session — User/Customer created after OTP verified
+        // Store OTP in DB
+        OtpRequest::where('email', $data['email'])->delete();
+        OtpRequest::create([
+            'email'      => $data['email'],
+            'otp_hash'   => Hash::make($otp),
+            'mode'       => 'signup',
+            'attempts'   => 0,
+            'expires_at' => now()->addMinutes(10),
+        ]);
+
+        // Session holds signup data only (no OTP)
         session([
             'signup_draft' => [
                 'first_name'          => $data['first_name'],
@@ -41,11 +54,10 @@ class SignupController extends Controller {
                 'account_type'        => $request->input('account_type',''),
             ],
             'otp_pending' => [
-                'mode'       => 'signup',
-                'email'      => $data['email'],
-                'otp'        => $otp,
-                'expires'    => now()->addMinutes(60)->timestamp,
-                'signup_data'=> [
+                'mode'        => 'signup',
+                'email'       => $data['email'],
+                'first_name'  => $data['first_name'],
+                'signup_data' => [
                     'first_name'          => $data['first_name'],
                     'last_name'           => $data['last_name'],
                     'email'               => $data['email'],
@@ -57,6 +69,8 @@ class SignupController extends Controller {
                 ],
             ],
         ]);
+
+        Mail::to($data['email'])->send(new OtpMail($otp, $data['first_name'], 'signup'));
 
         return redirect('/otp?mode=signup');
     }

@@ -2,13 +2,18 @@
 namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Helpers\C4A;
+use App\Mail\OtpMail;
+use App\Models\OtpRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 class LoginController extends Controller {
     public function show() {
         return view('auth.login');
     }
+
     public function store(Request $request) {
         $credentials = [
             'email'    => strtolower(trim($request->input('email',''))),
@@ -20,6 +25,18 @@ class LoginController extends Controller {
         $user     = Auth::user();
         $customer = $user->customer;
         $otp      = C4A::genOtp();
+
+        // Store in DB (delete any existing OTP for this email first)
+        OtpRequest::where('email', $user->email)->delete();
+        OtpRequest::create([
+            'email'      => $user->email,
+            'otp_hash'   => Hash::make($otp),
+            'mode'       => 'login',
+            'attempts'   => 0,
+            'expires_at' => now()->addMinutes(10),
+        ]);
+
+        // Keep session only for post-OTP redirect data (no OTP stored here)
         session([
             'otp_pending' => [
                 'mode'               => 'login',
@@ -27,15 +44,15 @@ class LoginController extends Controller {
                 'customer_id'        => $customer?->id,
                 'email'              => $user->email,
                 'first_name'         => $customer?->first_name ?? '',
-                'last_name'          => $customer?->last_name  ?? '',
-                'customer_reference' => $customer?->customer_reference ?? '',
                 'kyc_status'         => $customer?->registration_status ?? 'registered',
                 'is_admin'           => $user->isAdmin(),
-                'otp'                => $otp,
-                'expires'            => now()->addMinutes(10)->timestamp,
             ]
         ]);
-        Auth::logout(); // will re-auth after OTP
+
+        Auth::logout(); // re-auth after OTP
+
+        Mail::to($user->email)->send(new OtpMail($otp, $customer?->first_name ?? 'User', 'login'));
+
         return redirect('/otp?mode=login');
     }
 }
