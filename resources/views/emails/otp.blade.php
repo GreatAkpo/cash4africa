@@ -25,7 +25,7 @@
 
         <!-- Logo circle -->
         <div style="display:inline-block;width:72px;height:72px;background:#ffffff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden;margin-bottom:16px">
-          <img src="{{ config('app.url') }}/assets/img/cash4africa-logo.png"
+          <img src="https://cash4africa.megamediamanager.com/assets/img/cash4africa-logo.png"
                alt="Cash4Africa"
                width="72" height="72"
                style="display:block;width:72px;height:72px;object-fit:contain">
@@ -33,13 +33,6 @@
 
         <div style="color:#ffffff;font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.1">Cash4Africa</div>
         <div style="color:rgba(255,255,255,.70);font-size:12px;margin-top:4px;font-weight:500">International Digital Wallet</div>
-
-        <!-- Decorative currency pills -->
-        <div style="margin-top:20px;display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center">
-          @foreach(['₦ NGN','$ USD','£ GBP','€ EUR'] as $cur)
-          <span style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;color:#ffffff;font-size:11px;font-weight:700">{{ $cur }}</span>
-          @endforeach
-        </div>
 
       </td>
     </tr>
