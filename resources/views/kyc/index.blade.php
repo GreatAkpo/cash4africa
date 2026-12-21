@@ -4,6 +4,8 @@
 <head>
 
 <meta charset="UTF-8">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 
 <meta
     name="viewport"
@@ -2060,7 +2062,6 @@ body.kyc-page{
 
 <body class="kyc-page">
 
-
 <!-- =========================================================
      MONEY BACKGROUND
      ========================================================= -->
@@ -2112,7 +2113,7 @@ body.kyc-page{
 
         <a
             class="kyc-back"
-            href="otp.php"
+            href="/otp"
         >
             ← Verification
         </a>
@@ -2252,18 +2253,115 @@ body.kyc-page{
          KYC FORM
          ===================================================== -->
 
+
+@php $isZm = $customer && $customer->country_code === 'ZM'; @endphp
+
+@if(config('app.debug') && $isZm)
+{{-- ===== DEMO PANEL (dev/debug mode only) ===== --}}
+<div style="background:#fffbea;border:2px dashed #e6b800;border-radius:14px;padding:18px 22px;margin-bottom:22px;">
+    <strong style="color:#7a5c00;font-size:14px;">🧪 Demo KYC Scenarios (dev mode)</strong>
+    <p style="color:#7a5c00;font-size:12px;margin:6px 0 4px;">
+        NFS Simulator test persona: <strong>Daisy Nosiku Mombotwa</strong> &mdash; 248B Kambule Street, Mongu
+    </p>
+    <p style="color:#7a5c00;font-size:12px;margin:0 0 12px;">
+        <em>Correct pass requires account registered as that name. Wrong pass uses any other name.</em>
+    </p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button type="button"
+            onclick="prefillKycScenario('wrong')"
+            style="background:#d50b0b;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:13px;">
+            ✗ Wrong Name (KYC Fail)
+        </button>
+        <button type="button"
+            onclick="prefillKycScenario('correct')"
+            style="background:#118c1c;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:13px;">
+            ✓ Correct Name (KYC Pass)
+        </button>
+    </div>
+</div>
+@endif
+
+@if($isZm && isset($kazangError) && $kazangError)
+<div style="background:#fff0f0;border:1px solid #f5c2c7;border-radius:12px;padding:14px 18px;margin-bottom:16px;color:#842029">
+    ⚠ Identity verification service is temporarily unavailable. Please try again shortly.
+</div>
+@endif
+
   @if($errors->any())<div style="background:#fff0f0;border:1px solid #f5c2c7;border-radius:12px;padding:14px 18px;margin:16px 0;color:#842029">@foreach($errors->all() as $e)<p style="margin:4px 0">⚠ {{ $e }}</p>@endforeach</div>@endif
 <form
     action="/kyc/process"
-    method="post">@csrf
+    method="post"
     class="kyc-form"
     id="kycForm"
     enctype="multipart/form-data"
 >
+@csrf
 
 
         <div class="kyc-form-grid">
 
+
+
+@if($isZm)
+
+            <div class="kyc-field" style="grid-column:1/-1;">
+                <label for="nfsInstitution">
+                    Your bank or mobile money provider
+                </label>
+                <select
+                    id="nfsInstitution"
+                    name="nfs_institution"
+                    class="kyc-select"
+                    required
+                    onchange="updateNfsRefLabel(this)"
+                >
+                    <option value="" disabled selected>Select institution…</option>
+                    @php
+                    $instLabels = [
+                        'Airtel Deposit'          => 'Airtel Money',
+                        'MTN Deposit'             => 'MTN Money',
+                        'Zamtel Kwacha Deposit'   => 'Zamtel Kwacha',
+                        'Zoona Deposit'           => 'Zoona',
+                        'NFS Sim Deposit'         => 'NFS Simulator',
+                        'Airtel Zambia NFS'       => 'Airtel Money',
+                        'MTN Money'               => 'MTN Money',
+                        'ABSA Bank Zambia'        => 'ABSA Bank',
+                        'FNB Zambia'              => 'FNB Zambia',
+                        'Standard Chartered Zambia' => 'Standard Chartered',
+                        'Bevura'                  => 'Bevura',
+                    ];
+                    @endphp
+                    @foreach($institutions as $inst)
+                    @php
+                        $raw   = $inst['product_description'];
+                        $label = $instLabels[$raw] ?? $instLabels[$inst['product_provider'] ?? ''] ?? $raw;
+                    @endphp
+                    <option
+                        value="{{ $inst['product_id'] }}"
+                        data-category="{{ $inst['product_category'] ?? '' }}"
+                        {{ old('nfs_institution') == $inst['product_id'] ? 'selected' : '' }}
+                    >{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="kyc-field" style="grid-column:1/-1;">
+                <label for="nfsReference" id="nfsRefLabel">
+                    Mobile Number/Account Number
+                </label>
+                <input
+                    type="text"
+                    id="nfsReference"
+                    name="nfs_reference"
+                    class="kyc-input"
+                    placeholder="Enter mobile or account number…"
+                    value="{{ old('nfs_reference') }}"
+                    maxlength="30"
+                    required
+                >
+            </div>
+
+@endif
 
             <!-- PERSONAL DETAILS -->
 
@@ -2279,41 +2377,7 @@ body.kyc-page{
 
 
 
-            <div class="kyc-field">
 
-                <label for="firstName">
-                    Legal first name
-                </label>
-
-                <input
-                    id="firstName"
-                    name="first_name"
-                    type="text"
-                    value="Charles"
-                    required
-                    autocomplete="given-name"
-                >
-
-            </div>
-
-
-
-            <div class="kyc-field">
-
-                <label for="lastName">
-                    Legal last name
-                </label>
-
-                <input
-                    id="lastName"
-                    name="last_name"
-                    type="text"
-                    value="Luper"
-                    required
-                    autocomplete="family-name"
-                >
-
-            </div>
 
 
 
@@ -2327,7 +2391,7 @@ body.kyc-page{
                     id="dob"
                     name="date_of_birth"
                     type="date"
-                    value="1983-02-14"
+                    value="{{ old('date_of_birth') }}"
                     required
                 >
 
@@ -2335,58 +2399,11 @@ body.kyc-page{
 
 
 
-            <div class="kyc-field">
-
-                <label for="nationality">
-                    Nationality
-                </label>
-
-                <select
-                    id="nationality"
-                    name="nationality"
-                    required
-                >
-
-                    <option selected>
-                        Nigerian
-                    </option>
-
-                    <option>
-                        Ghanaian
-                    </option>
-
-                    <option>Canadian</option>
-
-                    <option>
-                        Zambian
-                    </option>
-
-                    <option>
-                        South African
-                    </option>
-
-                </select>
-
-            </div>
 
 
 
-            <div class="kyc-field full">
 
-                <label for="address">
-                    Residential address
-                </label>
 
-                <input
-                    id="address"
-                    name="address"
-                    type="text"
-                    value="Gboko, Benue State, Nigeria"
-                    required
-                    autocomplete="street-address"
-                >
-
-            </div>
 
 
 
@@ -2414,23 +2431,13 @@ body.kyc-page{
                     id="idType"
                     name="id_type"
                     required
+                    onchange="updateGovIdLabel(this)"
                 >
 
-                    <option selected>
-                        National ID / NIN
-                    </option>
-
-                    <option>
-                        PassportProvincial Photo Card
-                    </option>
-
-                    <option>
-                        Ghana card
-                    </option>
-
-                    <option>
-                        NRC
-                    </option>
+                    <option value="" disabled {{ old('id_type') ? '' : 'selected' }}>Select ID type…</option>
+                    @foreach($idTypes as $idType)
+                    <option value="{{ $idType->name }}" {{ old('id_type')==$idType->name?'selected':'' }}>{{ $idType->name }}</option>
+                    @endforeach
 
                 </select>
 
@@ -2448,18 +2455,13 @@ body.kyc-page{
                     id="idNumber"
                     name="id_number"
                     type="text"
-                    value="NIN-12345678901"
+                    value="{{ old('id_number') }}"
                     required
                 >
 
             </div>
 
 
-
-            <div class="kyc-field">
-                <label for="tpin">TPIN</label>
-                <input id="tpin" name="tpin" type="text" placeholder="Enter Taxpayer Identification Number" required>
-            </div>
 
             <!-- FINANCIAL PROFILE -->
 
@@ -2485,27 +2487,13 @@ body.kyc-page{
                     id="occupation"
                     name="occupation"
                     type="text"
-                    value="Technology services"
+                    value="{{ old('occupation') }}"
                 >
 
             </div>
 
 
 
-            <div class="kyc-field">
-
-                <label for="taxReference">
-                    Tax / national reference
-                </label>
-
-                <input
-                    id="taxReference"
-                    name="tax_reference"
-                    type="text"
-                    value="TIN-8849201"
-                >
-
-            </div>
 
 
 
@@ -2518,15 +2506,11 @@ body.kyc-page{
                 <select
                     id="sourceFunds"
                     name="source_of_funds"
+                    required
                 >
-
-                    <option>
-                        Employment / salary
-                    </option>
-
-                    <option selected>
-                        Business income
-                    </option>
+                    <option value="" disabled {{ old('source_of_funds') ? '' : 'selected' }}>Select source of funds…</option>
+                    <option {{ old('source_of_funds')=='Employment / salary'?'selected':'' }}>Employment / salary</option>
+                    <option {{ old('source_of_funds')=='Business income'?'selected':'' }}>Business income</option>
 
                     <option>
                         Investments
@@ -2546,36 +2530,6 @@ body.kyc-page{
 
 
 
-            <div class="kyc-field">
-
-                <label for="walletPurpose">
-                    Purpose of wallet
-                </label>
-
-                <select
-                    id="walletPurpose"
-                    name="wallet_purpose"
-                >
-
-                    <option selected>
-                        Transfers & payments
-                    </option>
-
-                    <option>
-                        Online shopping
-                    </option>
-
-                    <option>
-                        Business collections
-                    </option>
-
-                    <option>
-                        Cross-border remittance
-                    </option>
-
-                </select>
-
-            </div>
 
 
 
@@ -2595,7 +2549,7 @@ body.kyc-page{
 
             <div class="kyc-field">
 
-                <label>
+                <label id="govIdFieldLabel">
                     National ID document
                 </label>
 
@@ -2604,8 +2558,10 @@ body.kyc-page{
                     <input
                         type="file"
                         name="government_id"
+                        id="govIdInput"
                         required
-                        accept=".jpg,.jpeg,.png,.pdf"
+                        accept=".jpg,.jpeg,.png"
+                        onchange="checkFileSize(this)"
                     >
 
                     <div class="kyc-upload-content">
@@ -2616,13 +2572,12 @@ body.kyc-page{
 
                         <div class="kyc-upload-text">
 
-                            <strong>
+                            <strong id="govIdUploadLabel">
                                 Upload National ID
                             </strong>
 
                             <small>
-                                JPG, PNG or PDF.
-                                Clear and readable document.
+                                JPG or PNG only &mdash; max 5 MB. Clear and readable image.
                             </small>
 
                         </div>
@@ -2636,17 +2591,6 @@ body.kyc-page{
 
 
             <div class="kyc-field">
-                <label>TPIN document</label>
-                <div class="kyc-upload">
-                    <input type="file" name="tpin_document" required accept=".jpg,.jpeg,.png,.pdf">
-                    <div class="kyc-upload-content">
-                        <div class="kyc-upload-icon">🧾</div>
-                        <div class="kyc-upload-text"><strong>Upload TPIN document</strong><small>JPG, PNG or PDF. Clear and readable document.</small></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="kyc-field">
 
                 <label>
                     Proof of address
@@ -2657,8 +2601,10 @@ body.kyc-page{
                     <input
                         type="file"
                         name="proof_address"
+                        id="proofAddrInput"
                         required
                         accept=".jpg,.jpeg,.png,.pdf"
+                        onchange="checkFileSize(this)"
                     >
 
                     <div class="kyc-upload-content">
@@ -2674,8 +2620,7 @@ body.kyc-page{
                             </strong>
 
                             <small>
-                                Utility bill, bank statement
-                                or accepted document.
+                                Utility bill, bank statement or accepted document &mdash; max 5 MB.
                             </small>
 
                         </div>
@@ -2687,573 +2632,473 @@ body.kyc-page{
             </div>
 
            <!-- =========================================================
-     LIVE SELFIE / CAMERA CAPTURE
+     LIVE SELFIE / LIVENESS DETECTION
      ========================================================= -->
-
-<div class="kyc-field full">
-
-    <label>
-        Selfie / liveness capture
-    </label>
-
-    <div class="kyc-live-selfie">
-
-        <!-- CAMERA PREVIEW -->
-        <div
-            id="selfieCameraBox"
-            style="
-                width:100%;
-                max-width:520px;
-                margin:0 auto;
-                background:#f8fcf8;
-                border:1.5px dashed #b7d1b9;
-                border-radius:18px;
-                padding:18px;
-                text-align:center;
-            "
-        >
-
-            <!-- START CAMERA AREA -->
-            <div id="cameraStartArea">
-
-                <div
-                    style="
-                        width:70px;
-                        height:70px;
-                        margin:5px auto 14px;
-                        display:flex;
-                        align-items:center;
-                        justify-content:center;
-                        border-radius:50%;
-                        background:#e9f7eb;
-                        font-size:30px;
-                    "
-                >
-                    📷
-                </div>
-
-                <strong
-                    style="
-                        display:block;
-                        color:#304036;
-                        font-size:15px;
-                        margin-bottom:6px;
-                    "
-                >
-                    Take a live selfie
-                </strong>
-
-                <small
-                    style="
-                        display:block;
-                        color:#7b867d;
-                        line-height:1.5;
-                        margin-bottom:15px;
-                    "
-                >
-                    Position your face clearly in the camera.
-                    Make sure there is sufficient lighting.
-                </small>
-
-                <button
-                    type="button"
-                    id="openCameraBtn"
-                    onclick="openSelfieCamera()"
-                    style="
-                        border:0;
-                        border-radius:12px;
-                        padding:13px 22px;
-                        background:#118c1c;
-                        color:#ffffff;
-                        font-weight:800;
-                        cursor:pointer;
-                    "
-                >
-                    📷 Open Camera
-                </button>
-
-            </div>
-
-
-            <!-- LIVE CAMERA -->
-            <div
-                id="liveCameraArea"
-                style="display:none;"
-            >
-
-                <div
-                    style="
-                        position:relative;
-                        width:100%;
-                        max-width:380px;
-                        margin:0 auto 15px;
-                        overflow:hidden;
-                        border-radius:18px;
-                        background:#111;
-                    "
-                >
-
-                    <video
-                        id="selfieVideo"
-                        autoplay
-                        playsinline
-                        muted
-                        style="
-                            display:block;
-                            width:100%;
-                            aspect-ratio:3/4;
-                            object-fit:cover;
-                            transform:scaleX(-1);
-                        "
-                    ></video>
-
-                    <!-- FACE GUIDE -->
-                    <div
-                        style="
-                            position:absolute;
-                            top:50%;
-                            left:50%;
-                            width:65%;
-                            height:72%;
-                            transform:translate(-50%,-50%);
-                            border:3px solid rgba(255,255,255,.85);
-                            border-radius:50%;
-                            pointer-events:none;
-                            box-shadow:
-                                0 0 0 999px rgba(0,0,0,.12);
-                        "
-                    ></div>
-
-                </div>
-
-                <p
-                    style="
-                        color:#68746b;
-                        font-size:12px;
-                        margin:8px 0 15px;
-                    "
-                >
-                    Keep your face inside the guide and look directly
-                    at the camera.
-                </p>
-
-                <button
-                    type="button"
-                    onclick="captureSelfie()"
-                    style="
-                        border:0;
-                        border-radius:12px;
-                        padding:13px 22px;
-                        background:#118c1c;
-                        color:#ffffff;
-                        font-weight:800;
-                        cursor:pointer;
-                        margin-right:7px;
-                    "
-                >
-                    📸 Capture Selfie
-                </button>
-
-                <button
-                    type="button"
-                    onclick="closeSelfieCamera()"
-                    style="
-                        border:1px solid #d8e3d9;
-                        border-radius:12px;
-                        padding:12px 18px;
-                        background:#ffffff;
-                        color:#344238;
-                        font-weight:700;
-                        cursor:pointer;
-                    "
-                >
-                    Cancel
-                </button>
-
-            </div>
-
-
-            <!-- CAPTURED SELFIE -->
-            <div
-                id="capturedSelfieArea"
-                style="display:none;"
-            >
-
-                <strong
-                    style="
-                        display:block;
-                        color:#118c1c;
-                        margin-bottom:12px;
-                    "
-                >
-                    ✓ Selfie captured successfully
-                </strong>
-
-                <img
-                    id="selfiePreview"
-                    alt="Captured selfie"
-                    style="
-                        display:block;
-                        width:100%;
-                        max-width:320px;
-                        aspect-ratio:3/4;
-                        object-fit:cover;
-                        margin:0 auto 15px;
-                        border-radius:18px;
-                        border:3px solid #118c1c;
-                    "
-                >
-
-                <button
-                    type="button"
-                    onclick="retakeSelfie()"
-                    style="
-                        border:1px solid #118c1c;
-                        border-radius:12px;
-                        padding:12px 20px;
-                        background:#ffffff;
-                        color:#118c1c;
-                        font-weight:800;
-                        cursor:pointer;
-                    "
-                >
-                    ↻ Retake Selfie
-                </button>
-
-            </div>
-
-        </div>
-
-
-        <!-- HIDDEN CANVAS -->
-        <canvas
-            id="selfieCanvas"
-            style="display:none;"
-        ></canvas>
-
-
-        <!--
-            Captured selfie will be stored here as Base64.
-            Your PHP backend can read:
-            $_POST['selfie_data']
-        -->
-        <input
-            type="hidden"
-            name="selfie_data"
-            id="selfieData"
-            required
-        >
-
-    </div>
-
-</div>
-
-
-<script>
-
-let selfieStream = null;
-
-
-/* ============================================================
-   OPEN FRONT CAMERA
-   ============================================================ */
-
-async function openSelfieCamera() {
-
-    const startArea =
-        document.getElementById("cameraStartArea");
-
-    const cameraArea =
-        document.getElementById("liveCameraArea");
-
-    const capturedArea =
-        document.getElementById("capturedSelfieArea");
-
-    const video =
-        document.getElementById("selfieVideo");
-
-
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia) {
-
-        alert(
-            "Your browser does not support live camera capture. " +
-            "Please use a modern browser such as Chrome, Edge, Firefox or Safari."
-        );
-
-        return;
-    }
-
-
-    try {
-
-        selfieStream =
-            await navigator.mediaDevices.getUserMedia({
-
-                video: {
-
-                    facingMode: "user",
-
-                    width: {
-                        ideal: 1280
-                    },
-
-                    height: {
-                        ideal: 1280
-                    }
-
-                },
-
-                audio: false
-
-            });
-
-
-        video.srcObject = selfieStream;
-
-
-        startArea.style.display = "none";
-
-        capturedArea.style.display = "none";
-
-        cameraArea.style.display = "block";
-
-
-        await video.play();
-
-
-    } catch (error) {
-
-        console.error(
-            "Camera error:",
-            error
-        );
-
-
-        let message =
-            "Unable to access your camera.";
-
-
-        if (error.name === "NotAllowedError") {
-
-            message =
-                "Camera permission was denied. " +
-                "Please allow camera access in your browser and try again.";
-
-        }
-
-        else if (error.name === "NotFoundError") {
-
-            message =
-                "No camera was detected on this device.";
-
-        }
-
-        else if (error.name === "NotReadableError") {
-
-            message =
-                "Your camera is currently being used by another application.";
-
-        }
-
-
-        alert(message);
-
-    }
-
-}
-
-
-/* ============================================================
-   CAPTURE SELFIE
-   ============================================================ */
-
-function captureSelfie() {
-
-    const video =
-        document.getElementById("selfieVideo");
-
-    const canvas =
-        document.getElementById("selfieCanvas");
-
-    const preview =
-        document.getElementById("selfiePreview");
-
-    const selfieData =
-        document.getElementById("selfieData");
-
-    const cameraArea =
-        document.getElementById("liveCameraArea");
-
-    const capturedArea =
-        document.getElementById("capturedSelfieArea");
-
-
-    if (!video.videoWidth ||
-        !video.videoHeight) {
-
-        alert(
-            "Camera is not ready. Please wait a moment and try again."
-        );
-
-        return;
-
-    }
-
-
-    canvas.width =
-        video.videoWidth;
-
-    canvas.height =
-        video.videoHeight;
-
-
-    const context =
-        canvas.getContext("2d");
-
-
-    /*
-     * Mirror the captured image so it matches
-     * what the user sees in the preview.
-     */
-
-    context.save();
-
-    context.translate(
-        canvas.width,
-        0
-    );
-
-    context.scale(
-        -1,
-        1
-    );
-
-    context.drawImage(
-        video,
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
-
-    context.restore();
-
-
-    /*
-     * Convert captured image to JPEG.
-     */
-
-    const imageData =
-        canvas.toDataURL(
-            "image/jpeg",
-            0.90
-        );
-
-
-    preview.src =
-        imageData;
-
-
-    selfieData.value =
-        imageData;
-
-
-    stopSelfieStream();
-
-
-    cameraArea.style.display =
-        "none";
-
-    capturedArea.style.display =
-        "block";
-
-}
-
-
-/* ============================================================
-   RETAKE SELFIE
-   ============================================================ */
-
-function retakeSelfie() {
-
-    document.getElementById(
-        "selfieData"
-    ).value = "";
-
-
-    document.getElementById(
-        "selfiePreview"
-    ).src = "";
-
-
-    document.getElementById(
-        "capturedSelfieArea"
-    ).style.display = "none";
-
-
-    document.getElementById(
-        "cameraStartArea"
-    ).style.display = "block";
-
-}
-
-
-/* ============================================================
-   CLOSE CAMERA
-   ============================================================ */
-
-function closeSelfieCamera() {
-
-    stopSelfieStream();
-
-
-    document.getElementById(
-        "liveCameraArea"
-    ).style.display = "none";
-
-
-    document.getElementById(
-        "cameraStartArea"
-    ).style.display = "block";
-
-}
-
-
-/* ============================================================
-   STOP CAMERA
-   ============================================================ */
-
-function stopSelfieStream() {
-
-    if (selfieStream) {
-
-        selfieStream
-            .getTracks()
-            .forEach(function(track) {
-
-                track.stop();
-
-            });
-
-
-        selfieStream = null;
-
-    }
-
-}
-
-
-/* ============================================================
-   STOP CAMERA IF USER LEAVES PAGE
-   ============================================================ */
-
-window.addEventListener(
-    "beforeunload",
-    stopSelfieStream
-);
-
-</script>
+           <div class="kyc-field full" id="selfieField">
+               <label class="kyc-label">
+                   Live Selfie
+                   <span class="kyc-required">*</span>
+               </label>
+
+               <!-- ── Idle state ─────────────────────────────────── -->
+               <div id="selfieIdle" class="kyc-upload-area selfie-state" style="text-align:center;padding:32px 20px;">
+                   <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto 12px;display:block;">
+                       <circle cx="28" cy="28" r="27" stroke="#D1D5DB" stroke-width="2" fill="#F9FAFB"/>
+                       <path d="M22 24a6 6 0 1 1 12 0 6 6 0 0 1-12 0zM14 42c0-6.627 6.268-12 14-12s14 5.373 14 12" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round"/>
+                   </svg>
+                   <p style="font-weight:600;color:#374151;margin-bottom:4px;">Live Selfie Required</p>
+                   <p style="font-size:0.82rem;color:#6B7280;margin-bottom:16px;max-width:300px;margin-left:auto;margin-right:auto;">
+                       We will ask you to perform a quick action to confirm you are live and present.
+                   </p>
+                   <button type="button" class="btn-kyc-action" onclick="openSelfieCamera()">
+                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;vertical-align:middle;">
+                           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+                       </svg>
+                       Start Camera
+                   </button>
+               </div>
+
+               <!-- ── Loading state ──────────────────────────────── -->
+               <div id="selfieLoading" class="selfie-state" style="display:none;text-align:center;padding:40px 20px;">
+                   <div style="width:40px;height:40px;border:3px solid #E5E7EB;border-top-color:#3B82F6;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px;"></div>
+                   <p style="color:#6B7280;font-size:0.88rem;">Loading liveness system&hellip;</p>
+               </div>
+
+               <!-- ── Active state (camera + challenge) ──────────── -->
+               <div id="selfieActive" class="selfie-state" style="display:none;">
+                   <div style="position:relative;display:inline-block;width:100%;max-width:420px;border-radius:12px;overflow:hidden;background:#000;">
+
+                       <video id="selfieVideo" autoplay playsinline muted
+                              style="width:100%;display:block;transform:scaleX(-1);border-radius:12px;"></video>
+
+                       <!-- Face guide oval -->
+                       <div style="position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;">
+                           <div id="faceOval" style="width:55%;padding-top:70%;border:2.5px solid rgba(255,255,255,0.55);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:border-color 0.25s ease;"></div>
+                       </div>
+
+                       <!-- Challenge overlay at bottom -->
+                       <div style="position:absolute;bottom:0;left:0;right:0;padding:10px 12px;background:linear-gradient(0deg,rgba(0,0,0,0.65) 0%,transparent 100%);border-bottom-left-radius:12px;border-bottom-right-radius:12px;">
+                           <!-- waiting for face -->
+                           <div id="challengeWaiting" style="display:flex;align-items:center;gap:8px;color:#fff;font-size:0.85rem;">
+                               <span style="font-size:1.1rem;">&#128100;</span>
+                               <span id="alignText">Position your face inside the oval</span>
+                           </div>
+                           <!-- active challenge pill -->
+                           <div id="challengePill" style="display:none;align-items:center;gap:10px;">
+                               <div style="width:9px;height:9px;border-radius:50%;background:#22C55E;flex-shrink:0;animation:selfie-pulse 1s ease-in-out infinite;"></div>
+                               <span id="challengeText" style="color:#fff;font-size:0.9rem;font-weight:500;"></span>
+                           </div>
+                           <!-- capturing -->
+                           <div id="challengeCapturing" style="display:none;align-items:center;gap:8px;color:#22C55E;font-weight:600;font-size:0.9rem;">
+                               <span>&#10003;</span> Verifying&hellip;
+                           </div>
+                       </div>
+                   </div>
+
+                   <div style="text-align:center;margin-top:10px;">
+                       <button type="button" class="btn-kyc-secondary" onclick="closeSelfieCamera()">Cancel</button>
+                   </div>
+               </div>
+
+               <!-- ── Done state ─────────────────────────────────── -->
+               <div id="selfieDone" class="selfie-state" style="display:none;text-align:center;padding:20px;">
+                   <div style="display:inline-block;position:relative;border-radius:10px;overflow:hidden;width:160px;height:160px;border:3px solid #22C55E;">
+                       <img id="selfiePreview" src="" alt="Captured selfie"
+                            style="width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1);">
+                       <div style="position:absolute;top:6px;right:6px;width:24px;height:24px;background:#22C55E;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                       </div>
+                   </div>
+                   <p style="margin:10px 0 4px;font-weight:600;color:#166534;">&#10003;&nbsp; Liveness verified</p>
+                   <button type="button" class="btn-kyc-secondary" onclick="retakeSelfie()">&#8635; Retake</button>
+               </div>
+
+               <!-- Hidden canvas + inputs -->
+               <canvas id="selfieCanvas"  style="display:none;"></canvas>
+               <input  type="hidden" name="selfie_data"   id="selfieData"  required>
+               <input  type="hidden" name="selfie_data_2" id="selfieData2">
+               <input  type="hidden" name="selfie_data_3" id="selfieData3">
+           </div>
+           <!-- END LIVE SELFIE -->
+
+           <style>
+               @keyframes spin { to { transform: rotate(360deg); } }
+               @keyframes selfie-pulse {
+                   0%,100% { opacity:1; transform:scale(1); }
+                   50%      { opacity:.5; transform:scale(1.4); }
+               }
+               .selfie-state { width:100%; }
+               .btn-kyc-action {
+                   display:inline-flex;align-items:center;justify-content:center;
+                   background:#3B82F6;color:#fff;border:none;border-radius:8px;
+                   padding:9px 20px;font-size:0.88rem;font-weight:600;cursor:pointer;
+                   transition:background .15s;
+               }
+               .btn-kyc-action:hover { background:#2563EB; }
+               .btn-kyc-secondary {
+                   background:transparent;border:1.5px solid #D1D5DB;color:#374151;
+                   border-radius:7px;padding:6px 16px;font-size:0.82rem;cursor:pointer;
+                   transition:border-color .15s;
+               }
+               .btn-kyc-secondary:hover { border-color:#9CA3AF; }
+           </style>
+
+           <script>
+           // ============================================================
+           // LIVENESS DETECTION  —  MediaPipe FaceMesh
+           // ============================================================
+
+           let selfieStream  = null;
+           let faceMeshInst  = null;
+           let livenessFAF   = null;
+
+           // State machine: idle | loading | waiting (aligning) | challenge | capturing | done
+           let lState    = 'idle';
+
+           // Frontal alignment: photo is taken after STABLE_NEEDED consecutive aligned frames
+           const STABLE_NEEDED = 12;
+           let stableFrames = 0;
+           let lastNose     = null;
+           let frontalFrame = null;
+           let challenge = null;   // 'blink' | 'turn_left' | 'turn_right'
+
+           // Blink detection
+           let blinkPhase  = 'open';   // 'open' | 'closed'
+           let closedFrames = 0;
+
+           // Head turn detection
+           let baseRatio = null;
+
+           const CHALLENGES = ['blink', 'turn_left', 'turn_right'];
+           const LABELS = {
+               blink:      '\u{1F60C}  Blink',
+               turn_left:  '\u2190  Turn your head left',
+               turn_right: 'Turn your head right  \u2192'
+           };
+
+           // MediaPipe FaceMesh landmark indices
+           const LE   = {t:159, b:145, i:133, o:33};    // left eye
+           const RE   = {t:386, b:374, i:362, o:263};   // right eye
+           const NOSE = 1, FL = 234, FR = 454;           // nose tip, face edges
+
+           // ── UI helpers ───────────────────────────────────────────────
+
+           function setLiveState(state, msg) {
+               lState = state;
+               ['selfieIdle','selfieLoading','selfieActive','selfieDone'].forEach(id => {
+                   const n = document.getElementById(id);
+                   if (n) n.style.display = 'none';
+               });
+               const waiting   = document.getElementById('challengeWaiting');
+               const pill      = document.getElementById('challengePill');
+               const capturing = document.getElementById('challengeCapturing');
+               const hideAll   = () => {
+                   if (waiting)   waiting.style.display   = 'none';
+                   if (pill)      pill.style.display      = 'none';
+                   if (capturing) capturing.style.display = 'none';
+               };
+               switch (state) {
+                   case 'idle':
+                       document.getElementById('selfieIdle').style.display = 'block';
+                       break;
+                   case 'loading':
+                       document.getElementById('selfieLoading').style.display = 'block';
+                       break;
+                   case 'waiting':
+                       document.getElementById('selfieActive').style.display = 'block';
+                       hideAll();
+                       if (waiting) waiting.style.display = 'flex';
+                       break;
+                   case 'challenge':
+                       document.getElementById('selfieActive').style.display = 'block';
+                       hideAll();
+                       if (pill) pill.style.display = 'flex';
+                       if (msg) document.getElementById('challengeText').textContent = msg;
+                       break;
+                   case 'capturing':
+                       document.getElementById('selfieActive').style.display = 'block';
+                       hideAll();
+                       if (capturing) capturing.style.display = 'flex';
+                       break;
+                   case 'done':
+                       document.getElementById('selfieDone').style.display = 'block';
+                       break;
+               }
+           }
+
+           // ── Open camera ──────────────────────────────────────────────
+
+           async function openSelfieCamera() {
+               if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                   alert('Your browser does not support camera access. Please use a modern browser.');
+                   return;
+               }
+               setLiveState('loading');
+               try {
+                   selfieStream = await navigator.mediaDevices.getUserMedia({
+                       video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } },
+                       audio: false
+                   });
+                   const video = document.getElementById('selfieVideo');
+                   video.srcObject = selfieStream;
+                   await video.play();
+
+                   await loadFaceMesh();
+
+                   setLiveState('waiting');
+                   startFaceLoop();
+               } catch (err) {
+                   stopSelfieStream();
+                   setLiveState('idle');
+                   let msg = 'Unable to access camera.';
+                   if      (err.name === 'NotAllowedError')  msg = 'Camera permission denied. Please allow camera access and try again.';
+                   else if (err.name === 'NotFoundError')    msg = 'No camera found on this device.';
+                   else if (err.name === 'NotReadableError') msg = 'Camera is in use by another app. Please close it and retry.';
+                   alert(msg);
+               }
+           }
+
+           async function loadFaceMesh() {
+               if (faceMeshInst) return;
+               if (!window.FaceMesh) {
+                   await new Promise((resolve, reject) => {
+                       const s = document.createElement('script');
+                       s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js';
+                       s.crossOrigin = 'anonymous';
+                       s.onload  = resolve;
+                       s.onerror = reject;
+                       document.head.appendChild(s);
+                   });
+               }
+               faceMeshInst = new FaceMesh({
+                   locateFile: (f) => 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/' + f
+               });
+               faceMeshInst.setOptions({
+                   maxNumFaces: 1,
+                   refineLandmarks: false,
+                   minDetectionConfidence: 0.5,
+                   minTrackingConfidence: 0.5
+               });
+               faceMeshInst.onResults(onFaceResults);
+               // Warm up with a blank canvas so first real frame is fast
+               const dummy = document.createElement('canvas');
+               dummy.width = dummy.height = 64;
+               await faceMeshInst.send({ image: dummy });
+           }
+
+           // ── Detection loop ───────────────────────────────────────────
+
+           async function startFaceLoop() {
+               if (lState === 'done' || lState === 'idle' || lState === 'loading' || !selfieStream) return;
+               const video = document.getElementById('selfieVideo');
+               if (video.readyState >= 2) {
+                   try { await faceMeshInst.send({ image: video }); } catch(e) { /* ignore */ }
+               }
+               livenessFAF = requestAnimationFrame(startFaceLoop);
+           }
+
+           const TOP = 10, CHIN = 152;   // forehead and chin landmarks
+
+           // Returns a guidance message, or null when the face is frontal, centred and well framed
+           function alignmentIssue(lm) {
+               const leftX = lm[FL].x, rightX = lm[FR].x;
+               const w = Math.abs(rightX - leftX);
+               if (w < 0.01) return 'Position your face inside the oval';
+               if (w < 0.28) return 'Move closer to the camera';
+               if (w > 0.65) return 'Move back a little';
+
+               const cx = (leftX + rightX) / 2;
+               const cy = (lm[TOP].y + lm[CHIN].y) / 2;
+               if (Math.abs(cx - 0.5) > 0.10 || Math.abs(cy - 0.5) > 0.12) return 'Centre your face in the oval';
+
+               const yaw = (lm[NOSE].x - cx) / w;
+               if (Math.abs(yaw) > 0.07) return 'Look straight at the camera';
+
+               const faceH = lm[CHIN].y - lm[TOP].y;
+               const pitch = faceH > 0 ? (lm[NOSE].y - lm[TOP].y) / faceH : 0.5;
+               if (pitch < 0.42 || pitch > 0.68) return 'Keep your head level';
+
+               const ear = (eyeAR(lm, LE) + eyeAR(lm, RE)) / 2;
+               if (ear < 0.18) return 'Keep your eyes open';
+
+               return null;
+           }
+
+           function setOvalColor(color) {
+               const oval = document.getElementById('faceOval');
+               if (oval) oval.style.borderColor = color;
+           }
+
+           function setAlignText(t) {
+               const el = document.getElementById('alignText');
+               if (el && el.textContent !== t) el.textContent = t;
+           }
+
+           function resetLiveness() {
+               stableFrames = 0; lastNose = null; frontalFrame = null;
+               blinkPhase = 'open'; closedFrames = 0; baseRatio = null;
+           }
+
+           function onFaceResults(results) {
+               if (lState === 'done' || lState === 'capturing') return;
+
+               const lm = results.multiFaceLandmarks && results.multiFaceLandmarks[0];
+
+               if (!lm) {
+                   setOvalColor('#EF4444');
+                   if (lState !== 'waiting') { resetLiveness(); setLiveState('waiting'); }
+                   setAlignText('Position your face inside the oval');
+                   stableFrames = 0; lastNose = null;
+                   return;
+               }
+
+               // Step 1: frontal photo — auto-captured once aligned and still
+               if (lState === 'waiting') {
+                   const issue = alignmentIssue(lm);
+                   if (issue) {
+                       setOvalColor('#EF4444');
+                       setAlignText(issue);
+                       stableFrames = 0; lastNose = null;
+                       return;
+                   }
+                   const nose = lm[NOSE];
+                   const moved = lastNose ? Math.hypot(nose.x - lastNose.x, nose.y - lastNose.y) : 0;
+                   lastNose = { x: nose.x, y: nose.y };
+                   if (moved > 0.012) {
+                       stableFrames = 0;
+                       setOvalColor('#EF4444');
+                       setAlignText('Hold still');
+                       return;
+                   }
+                   setOvalColor('#22C55E');
+                   setAlignText('Hold still…');
+                   if (++stableFrames >= STABLE_NEEDED) {
+                       frontalFrame = grabFrame();
+                       challenge = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
+                       blinkPhase = 'open'; closedFrames = 0; baseRatio = null;
+                       setLiveState('challenge', LABELS[challenge]);
+                   }
+                   return;
+               }
+
+               // Step 2: random liveness challenge
+               if (lState === 'challenge') {
+                   setOvalColor('#22C55E');
+                   if (challenge === 'blink') checkBlink(lm);
+                   else                        checkTurn(lm, challenge);
+               }
+           }
+
+           // ── Blink detection ──────────────────────────────────────────
+
+           function eyeAR(lm, eye) {
+               const v = Math.abs(lm[eye.t].y - lm[eye.b].y);
+               const h = Math.abs(lm[eye.o].x - lm[eye.i].x);
+               return h > 0 ? v / h : 0;
+           }
+
+           function checkBlink(lm) {
+               const e = (eyeAR(lm, LE) + eyeAR(lm, RE)) / 2;
+               if (blinkPhase === 'open' && e < 0.22) {
+                   blinkPhase = 'closed'; closedFrames = 1;
+               } else if (blinkPhase === 'closed') {
+                   if (e < 0.22) {
+                       closedFrames++;
+                   } else if (closedFrames >= 1) {
+                       challengeComplete();
+                   } else {
+                       blinkPhase = 'open'; closedFrames = 0;
+                   }
+               }
+           }
+
+           // ── Head-turn detection ──────────────────────────────────────
+
+           function checkTurn(lm, dir) {
+               const noseX  = lm[NOSE].x;
+               const leftX  = lm[FL].x;
+               const rightX = lm[FR].x;
+               const w      = Math.abs(rightX - leftX);
+               if (w < 0.01) return;
+
+               const mid   = (leftX + rightX) / 2;
+               const ratio = (noseX - mid) / w;
+
+               if (baseRatio === null) { baseRatio = ratio; return; }
+
+               const offset = ratio - baseRatio;
+               // MediaPipe coords are non-mirrored (x=0 is left of raw image).
+               // User turns their LEFT  → nose moves image-right → offset > 0
+               // User turns their RIGHT → nose moves image-left  → offset < 0
+               if (dir === 'turn_left'  && offset >  0.12) challengeComplete();
+               if (dir === 'turn_right' && offset < -0.12) challengeComplete();
+           }
+
+           // ── Capture ──────────────────────────────────────────────────
+
+           // Frame 1 = frontal photo (ID match + profile). Frames 2 & 3 = taken during the
+           // challenge at random times; the server checks both are the same person as frame 1.
+           function challengeComplete() {
+               if (lState !== 'challenge' || !frontalFrame) return;
+               setLiveState('capturing');
+               if (livenessFAF) { cancelAnimationFrame(livenessFAF); livenessFAF = null; }
+
+               const f2 = grabFrame();
+               const d3 = 200 + Math.floor(Math.random() * 500);
+               setTimeout(function() {
+                   const f3 = grabFrame();
+                   document.getElementById('selfieData').value  = frontalFrame;
+                   document.getElementById('selfieData2').value = f2;
+                   document.getElementById('selfieData3').value = f3;
+                   document.getElementById('selfiePreview').src = frontalFrame;
+                   stopSelfieStream();
+                   setLiveState('done');
+               }, d3);
+           }
+
+           function grabFrame() {
+               const video  = document.getElementById('selfieVideo');
+               const canvas = document.getElementById('selfieCanvas');
+               canvas.width  = video.videoWidth  || 640;
+               canvas.height = video.videoHeight || 640;
+               const ctx = canvas.getContext('2d');
+               // Mirror to match what user sees (CSS scaleX(-1) mirrors the display;
+               // we mirror the saved frame too so both frames appear natural)
+               ctx.save();
+               ctx.translate(canvas.width, 0);
+               ctx.scale(-1, 1);
+               ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+               ctx.restore();
+               return canvas.toDataURL('image/jpeg', 0.90);
+           }
+
+           // ── Retake / close ───────────────────────────────────────────
+
+           function retakeSelfie() {
+               document.getElementById('selfieData').value  = '';
+               document.getElementById('selfieData2').value = '';
+               document.getElementById('selfieData3').value = '';
+               document.getElementById('selfiePreview').src = '';
+               resetLiveness();
+               setLiveState('idle');
+           }
+
+           function stopSelfieStream() {
+               if (livenessFAF) { cancelAnimationFrame(livenessFAF); livenessFAF = null; }
+               if (selfieStream) { selfieStream.getTracks().forEach(t => t.stop()); selfieStream = null; }
+               if (faceMeshInst) { try { faceMeshInst.close(); } catch(e) {} faceMeshInst = null; }
+               const v = document.getElementById('selfieVideo');
+               if (v) { v.srcObject = null; }
+           }
+
+           function closeSelfieCamera() {
+               stopSelfieStream();
+               setLiveState('idle');
+           }
+
+           window.addEventListener('beforeunload', stopSelfieStream);
+
+           </script>
             <!-- SCREENING -->
 
             <div class="kyc-section-title">
@@ -3277,11 +3122,13 @@ window.addEventListener(
                     required
                 >
 
-                    <option selected>
+                    <option value="" disabled {{ old('pep_declaration') ? '' : 'selected' }}>Select…</option>
+
+                    <option {{ old('pep_declaration')=='No known PEP or sanctions relationship'?'selected':'' }}>
                         No known PEP or sanctions relationship
                     </option>
 
-                    <option>
+                    <option {{ old('pep_declaration')=='Requires enhanced review'?'selected':'' }}>
                         Requires enhanced review
                     </option>
 
@@ -3301,7 +3148,6 @@ window.addEventListener(
             <input
                 type="checkbox"
                 name="consent"
-                checked
                 required
             >
 
@@ -3317,14 +3163,25 @@ window.addEventListener(
 
         <!-- SUBMIT -->
 
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
      <button
-    type="button"
+    type="submit"
     class="kyc-submit"
     id="kycSubmit"
-    onclick="window.location.href='dashboard.php';"
+    style="flex:1;min-width:200px"
 >
     Submit for review & activate demo wallet →
 </button>
+<button
+    type="button"
+    onclick="document.querySelectorAll('#kycForm input:not([type=hidden]):not([type=checkbox]):not([type=radio]), #kycForm select, #kycForm textarea').forEach(function(el){el.value=''; if(el.tagName==='SELECT'){el.selectedIndex=0;}}); var sp=document.getElementById('selfiePreview'); if(sp)sp.src=''; var gp=document.getElementById('govIdPreview'); if(gp)gp.src='';"
+    style="height:54px;padding:0 22px;border:1.5px solid #d0ddd1;border-radius:14px;background:#fff;color:#536057;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:border-color .2s,color .2s"
+    onmouseover="this.style.borderColor='#118c1c';this.style.color='#118c1c'"
+    onmouseout="this.style.borderColor='#d0ddd1';this.style.color='#536057'"
+>
+    Clear
+</button>
+</div>
 
 
     </form>
@@ -3600,46 +3457,49 @@ window.addEventListener(
 
 document.querySelectorAll(
     ".kyc-upload input[type='file']"
-).forEach(
-    function(input){
+).forEach(function(input) {
+    input.addEventListener("change", function() {
+        const upload = this.closest(".kyc-upload");
+        const title  = upload.querySelector(".kyc-upload-text strong");
+        const small  = upload.querySelector(".kyc-upload-text small");
 
-        input.addEventListener(
-            "change",
-            function(){
+        // Remove any existing preview
+        var old = upload.querySelector(".kyc-file-preview");
+        if (old) old.remove();
 
-                const upload =
-                    this.closest(
-                        ".kyc-upload"
-                    );
+        if (this.files && this.files.length) {
+            const file = this.files[0];
+            title.textContent = file.name;
+            upload.style.borderColor = "#118c1c";
+            upload.style.background  = "#eef8ef";
+            if (small) small.style.display = "none";
 
+            const preview = document.createElement("div");
+            preview.className = "kyc-file-preview";
+            preview.style.cssText = "margin-top:10px;text-align:center;";
 
-                const title =
-                    upload.querySelector(
-                        ".kyc-upload-text strong"
-                    );
-
-
-                if(
-                    this.files &&
-                    this.files.length
-                ){
-
-                    title.textContent =
-                        this.files[0].name;
-
-                    upload.style.borderColor =
-                        "#118c1c";
-
-                    upload.style.background =
-                        "#eef8ef";
-
-                }
-
+            if (file.type.startsWith("image/")) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement("img");
+                    img.src = e.target.result;
+                    img.style.cssText = "max-width:100%;max-height:160px;border-radius:8px;object-fit:contain;border:1px solid #d1d5db;";
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // PDF — show icon + filename
+                preview.innerHTML = '<div style="display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:8px 14px;font-size:0.82rem;color:#374151;">'
+                    + '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><text x="6" y="19" font-size="5" fill="#EF4444" stroke="none">PDF</text></svg>'
+                    + '<span>' + file.name + '</span></div>';
             }
-        );
 
-    }
-);
+            upload.querySelector(".kyc-upload-content").appendChild(preview);
+        } else {
+            if (small) small.style.display = "";
+        }
+    });
+});
 
 
 
@@ -3682,6 +3542,60 @@ if(
 
 }
 
+
+/* ============================================================
+   KYC DEMO PANEL PREFILL
+   ============================================================ */
+function prefillKycScenario(scenario) {
+    // Institution and reference — using Kazang test product ID 1648 (NFS Sim Deposit)
+    var instSel = document.getElementById('nfsInstitution');
+    var refInput = document.getElementById('nfsReference');
+    if (instSel) {
+        // Try to select option with value 1648; fall back to first option
+        var opt = instSel.querySelector('option[value="1648"]') || instSel.options[1];
+        if (opt) { instSel.value = opt.value; updateNfsRefLabel(instSel); }
+    }
+    if (refInput) refInput.value = '0750216868';
+    if (scenario === 'wrong') {
+        alert('✗ Wrong KYC scenario loaded.\nNFS Simulator will return "Daisy Nosiku Mombotwa".\nIf your registered name is different, the name check will fail (as expected).');
+    } else {
+        alert('✓ Correct KYC scenario loaded.\nNFS Simulator returns "Daisy Nosiku Mombotwa" for any number.\nThis will only PASS if your account was registered under that exact name.');
+    }
+}
+
+function updateGovIdLabel(sel) {
+    var val = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].value : '';
+    var lbl = document.getElementById('govIdUploadLabel');
+    var fieldLbl = document.getElementById('govIdFieldLabel');
+    if (lbl) lbl.textContent = val ? 'Upload ' + val : 'Upload National ID';
+    if (fieldLbl) fieldLbl.textContent = val ? val : 'National ID document';
+}
+// Repopulate label after validation error
+(function() {
+    var sel = document.getElementById('idType');
+    if (sel && sel.value) updateGovIdLabel(sel);
+})();
+
+function checkFileSize(input) {
+    const maxBytes = 5 * 1024 * 1024; // 5 MB
+    if (input.files && input.files[0] && input.files[0].size > maxBytes) {
+        alert('File is too large. Maximum allowed size is 5 MB. Please choose a smaller file.');
+        input.value = '';
+    }
+}
+
+function updateNfsRefLabel(sel) {
+    var opt = sel.options[sel.selectedIndex];
+    var cat = opt ? (opt.getAttribute('data-category') || '') : '';
+    var label = document.getElementById('nfsRefLabel');
+    var hint  = document.getElementById('nfsRefHint');
+    if (!label) return;
+    if (cat.toLowerCase().includes('mobile')) {
+        label.textContent = 'Mobile Number';
+    } else {
+        label.textContent = 'Account Number';
+    }
+}
 </script>
 
 
