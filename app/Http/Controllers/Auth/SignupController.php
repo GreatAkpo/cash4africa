@@ -12,13 +12,20 @@ use Illuminate\Support\Facades\Mail;
 class SignupController extends Controller {
 
     public function show() {
-        $countries   = DB::table('countries')->where('active',1)->orderBy('sort_order')->get();
-        $draft       = session('signup_draft', []);
-        $emailLocked = session()->has('otp_pending') || session()->has('kyc_draft');
-        return view('auth.signup', compact('countries', 'draft', 'emailLocked'));
+        $countries = DB::table('countries')->where('active',1)->orderBy('sort_order')->get();
+        $draft     = session('signup_draft', []);
+        return view('auth.signup', compact('countries', 'draft'));
     }
 
     public function store(Request $request) {
+        // If OTP was already verified, block changing to a different email
+        $verifiedEmail = session('kyc_draft.signup_data.email');
+        if ($verifiedEmail && strtolower(trim($request->input('email',''))) !== strtolower($verifiedEmail)) {
+            return back()->withInput()->withErrors([
+                'email' => 'This email has already been verified. Please use ' . $verifiedEmail . ', or start your registration over.'
+            ]);
+        }
+
         $data = $request->validate([
             'first_name'          => 'required|string|max:80',
             'last_name'           => 'required|string|max:80',
