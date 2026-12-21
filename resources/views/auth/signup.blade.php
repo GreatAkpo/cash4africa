@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 
 <meta
   name="viewport"
@@ -870,6 +872,10 @@ body.c4a-page a {
     grid-column: 1 / -1;
 }
 
+.c4a-field-row .c4a-password-field {
+    grid-column: auto;
+}
+
 
 .c4a-password-wrap {
     position: relative;
@@ -983,11 +989,12 @@ body.c4a-page a {
 
     grid-template-columns:
         minmax(0, 1fr)
+        auto
         auto;
 
     align-items: center;
 
-    gap: 18px;
+    gap: 12px;
 
     margin-top: 22px;
 }
@@ -2280,6 +2287,35 @@ and
 
 
 
+<!-- DEMO PANEL (sandbox only) -->
+<style>
+#demoDetails summary::-webkit-details-marker { display:none; }
+#demoDetails[open] .demo-chevron { transform:rotate(180deg); }
+.demo-chevron { transition:transform 0.2s ease; display:inline-block; }
+</style>
+<div style="width:100%;padding:16px 20px 0;position:relative;z-index:10;box-sizing:border-box">
+<div style="width:min(1180px,94vw);margin:0 auto">
+<details id="demoDetails" style="background:#111;border:1px solid #333;border-radius:18px;overflow:hidden;box-shadow:0 6px 32px rgba(0,0,0,0.35)">
+    <summary style="padding:14px 22px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:#e8f5e9;list-style:none;-webkit-appearance:none;user-select:none;background:#1a1a1a">
+        <span style="font-size:15px">&#x1F9EA;</span>
+        <span>Demo / Sandbox Test Accounts</span>
+        <span style="margin-left:auto;display:flex;align-items:center;gap:10px">
+            <span style="padding:4px 11px;border-radius:999px;background:#118c1c;color:#fff;font-size:11px;font-weight:800;letter-spacing:0.2px">Sandbox only</span>
+            <span class="demo-chevron" style="font-size:14px;color:#888">&#x25BC;</span>
+        </span>
+    </summary>
+    <div style="padding:18px 22px;border-top:1px solid #2a2a2a">
+        <p style="margin:0 0 14px;font-size:12px;color:#9e9e9e;line-height:1.6">
+            Use the supplied name and account number to pass the KYC test.
+            Blank details mean that institution cannot be tested yet.
+            <strong style="color:#e8f5e9">Clear</strong> wipes all records so you can sign up fresh.
+        </p>
+        <div id="demoTable" style="font-size:13px;color:#9e9e9e">Loading&#x2026;</div>
+    </div>
+</details>
+</div>
+</div>
+
 <div class="c4a-screen">
 
 
@@ -2298,7 +2334,7 @@ and
     <div class="c4a-top">
 
         <a
-            href="index.php"
+            href="/"
             class="c4a-back"
         >
             ← Back
@@ -2455,7 +2491,7 @@ and
                     id="firstName"
                     name="first_name"
                     type="text"
-                    value=""
+                    value="{{ old('first_name', $draft['first_name'] ?? '') }}"
                     required
                     autocomplete="given-name"
                 >
@@ -2474,7 +2510,7 @@ and
                     id="lastName"
                     name="last_name"
                     type="text"
-                    value=""
+                    value="{{ old('last_name', $draft['last_name'] ?? '') }}"
                     required
                     autocomplete="family-name"
                 >
@@ -2516,7 +2552,7 @@ and
                     id="mobile"
                     name="mobile"
                     type="tel"
-                    value=""
+                    value="{{ old('mobile', $draft['mobile'] ?? '') }}"
                     required
                     autocomplete="tel"
                 >
@@ -2525,7 +2561,9 @@ and
 
 
 
-            <div class="c4a-field">
+            
+            <div class="c4a-field-row" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;grid-column:1/-1">
+<div class="c4a-field">
 
                 <label for="country">
                     Country of residence
@@ -2536,52 +2574,39 @@ and
                     name="country"
                     required
                 >
-
-                    <option selected>
-                        Nigeria
-                    </option>
-
-                    <option>
-                        Ghana
-                    </option>
-
-                    <option>
-                        Kenya
-                    </option>
-
-                    <option>
-                        Zambia
-                    </option>
-
-                    <option>
-                        South Africa
-                    </option>
-
-                    <option>
-                        United Kingdom
-                    </option>
-
+                    <option value="" disabled {{ old('country', $draft['country'] ?? '') === '' ? 'selected' : '' }}>Select country of residence…</option>
+                    @foreach($countries as $co)
+                    <option value="{{ $co->name }}" {{ old('country', $draft['country'] ?? '') === $co->name ? 'selected' : '' }}>{{ $co->flag_emoji }} {{ $co->name }}</option>
+                    @endforeach
                 </select>
 
             </div>
 
-
-
             <div class="c4a-field">
-                <label for="nationalId">National ID</label>
-                <input id="nationalId" name="national_id" type="text" placeholder="Enter National ID number" required autocomplete="off">
+
+                <label for="residential_address">
+                    Residential address
+                </label>
+
+                <textarea
+                    id="residential_address"
+                    name="residential_address"
+                    rows="3"
+                    placeholder="Street, city, state / province"
+                    required
+                    style="resize:vertical;min-height:88px"
+                >{{ old('residential_address', $draft['residential_address'] ?? '') }}</textarea>
+
+            </div>
             </div>
 
-            <div class="c4a-field">
-                <label for="tpin">TPIN</label>
-                <input id="tpin" name="tpin" type="text" placeholder="Enter Taxpayer Identification Number" required autocomplete="off">
-            </div>
 
-            <div class="c4a-field" style="grid-column:1/-1">
-                <label for="residentialAddress">Residential address</label>
-                <input id="residentialAddress" name="residential_address" type="text" placeholder="Enter full residential address" required autocomplete="street-address">
-                <small style="display:block;margin-top:7px;color:#6d786f">Required to create and activate a Cash4Africa wallet.</small>
-            </div>
+
+            
+
+            
+
+            
 
             <div class="c4a-field">
 
@@ -2592,13 +2617,15 @@ and
                 <select
                     id="accountType"
                     name="account_type"
-                >
+                    required
+                ><option value="" disabled {{ old('account_type', $draft['account_type'] ?? '') === '' ? 'selected' : '' }}>Select account type…</option>
 
-                    <option selected>
+
+                    <option {{ old('account_type', $draft['account_type'] ?? '') === 'Personal' ? 'selected' : '' }}>
                         Personal
                     </option>
 
-                    <option>
+                    <option {{ old('account_type', $draft['account_type'] ?? '') === 'Business / Merchant' ? 'selected' : '' }}>
                         Business / Merchant
                     </option>
 
@@ -2608,68 +2635,17 @@ and
 
 
 
-            <div class="c4a-field">
-
-                <label for="currency">
-                    Preferred currency
-                </label>
-
-                <select
-                    id="currency"
-                    name="currency"
-                >
-
-                    <option selected value="NGN">
-                        NGN — Nigerian Naira
-                    </option>
-
-                    <option value="USD">
-                        USD — US Dollar
-                    </option>
-
-                    <option value="GBP">
-                        GBP — British Pound
-                    </option>
-
-                    <option value="EUR">
-                        EUR — Euro
-                    </option>
-
-                    <option value="GHS">
-                        GHS — Ghana Cedi
-                    </option>
-
-                    <option value="ZMW">
-                        ZMW — Zambian Kwacha
-                    </option>
-
-                </select>
-
-            </div>
+            
 
 
 
-            <div class="c4a-field">
-
-                <label for="referral">
-                    Referral code
-                    <span style="color:#929a94">
-                        (optional)
-                    </span>
-                </label>
-
-                <input
-                    id="referral"
-                    name="referral"
-                    type="text"
-                    placeholder="Optional"
-                >
-
-            </div>
+            
 
 
 
-            <div class="c4a-field c4a-password-field">
+            
+            <div class="c4a-field-row" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;grid-column:1/-1">
+<div class="c4a-field c4a-password-field">
 
                 <label for="password">
                     Create password
@@ -2684,7 +2660,9 @@ and
                         type="password"
                         value=""
                         required
+                        minlength="8"
                         autocomplete="new-password"
+                        oninput="checkPasswordStrength()"
                     >
 
                     <button
@@ -2697,17 +2675,56 @@ and
 
                 </div>
 
+                <div id="pw-reqs" style="margin-top:8px;font-size:12px;color:#6d786f">
+                    <span id="req-len" style="display:flex;align-items:center;gap:5px">
+                        <span id="req-len-icon">○</span> At least 8 characters
+                    </span>
+                    <span id="req-upper" style="display:flex;align-items:center;gap:5px;margin-top:3px">
+                        <span id="req-upper-icon">○</span> One uppercase letter
+                    </span>
+                    <span id="req-num" style="display:flex;align-items:center;gap:5px;margin-top:3px">
+                        <span id="req-num-icon">○</span> One number
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="c4a-field c4a-password-field">
+
+                <label for="password_confirmation">
+                    Confirm password
+                </label>
+
+                <div class="c4a-password-wrap">
+
+                    <input
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        type="password"
+                        required
+                        autocomplete="new-password"
+                        oninput="checkPasswordMatch()"
+                    >
+
+                    <button
+                        type="button"
+                        class="c4a-password-toggle"
+                        id="confirmToggle"
+                    >
+                        Show
+                    </button>
+
+                </div>
+
+                <small id="pw-match-msg" style="display:none;margin-top:6px;color:#d50b0b">Passwords do not match</small>
+
+            </div>
             </div>
 
 
         </div>
 
 
-
-        <div style="margin:18px 0;padding:16px;border:1px solid #d8e3d9;border-radius:16px;background:#f4faf3">
-            <strong>Wallet funding options</strong>
-            <p style="margin:7px 0 0;color:#6d786f">After account verification, fund your wallet through Bank transfer, Mobile money, Kazang or authorized Cash4Africa Agents.</p>
-        </div>
 
         <!-- TERMS -->
 
@@ -2716,6 +2733,7 @@ and
             <input
                 type="checkbox"
                 name="terms"
+               
                 required
             >
 
@@ -2738,15 +2756,24 @@ and
                 class="c4a-submit"
                 id="submitButton"
             >
-                Verify email & mobile →
+                Next →
             </button>
 
+            <button
+                type="button"
+                onclick="document.querySelectorAll('#registerForm input:not([type=hidden]):not([type=checkbox]), #registerForm select, #registerForm textarea').forEach(function(el){el.value=''; if(el.tagName==='SELECT'){el.selectedIndex=0;}}); document.querySelectorAll('#registerForm input[type=checkbox]').forEach(function(el){el.checked=false;});"
+                style="height:54px;padding:0 22px;border:1.5px solid #d0ddd1;border-radius:14px;background:#fff;color:#536057;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;transition:border-color .2s,color .2s"
+                onmouseover="this.style.borderColor='#118c1c';this.style.color='#118c1c'"
+                onmouseout="this.style.borderColor='#d0ddd1';this.style.color='#536057'"
+            >
+                Clear
+            </button>
 
             <div class="c4a-login">
 
                 Already registered?
 
-                <a href="login.php">
+                <a href="/login">
                     Login
                 </a>
 
@@ -2793,63 +2820,7 @@ and
 
 
 
-    <!-- WALLET PREVIEW -->
 
-    <div class="c4a-wallet-card">
-
-
-        <div class="c4a-wallet-top">
-
-            <div class="c4a-wallet-label">
-                Available balance
-            </div>
-
-
-            <img
-                src="assets/img/cash4africa-logo.png"
-                alt="Cash4Africa"
-                class="c4a-wallet-logo"
-            >
-
-        </div>
-
-
-
-        <div
-            class="c4a-balance"
-            id="animatedBalance"
-        >
-            ₦ 0.00
-        </div>
-
-
-        <div class="c4a-usd">
-            ≈ $1,620.45 USD
-        </div>
-
-
-
-        <div class="c4a-wallet-actions">
-
-            <div class="c4a-wallet-action">
-                <span>↗</span>
-                Send
-            </div>
-
-            <div class="c4a-wallet-action">
-                <span>↓</span>
-                Receive
-            </div>
-
-            <div class="c4a-wallet-action">
-                <span>⇄</span>
-                Exchange
-            </div>
-
-        </div>
-
-
-    </div>
 
 
 
@@ -2922,6 +2893,7 @@ and
 
 </main>
 
+
 </div>
 
 
@@ -2935,46 +2907,19 @@ and
 
 (function(){
 
-    const password =
-        document.getElementById(
-            "password"
-        );
-
-    const toggle =
-        document.getElementById(
-            "passwordToggle"
-        );
-
-
-    if(
-        password &&
-        toggle
-    ){
-
-        toggle.addEventListener(
-            "click",
-            function(){
-
-                const hidden =
-                    password.type ===
-                    "password";
-
-
-                password.type =
-                    hidden
-                    ? "text"
-                    : "password";
-
-
-                toggle.textContent =
-                    hidden
-                    ? "Hide"
-                    : "Show";
-
-            }
-        );
-
+    function wireToggle(inputId, btnId) {
+        var inp = document.getElementById(inputId);
+        var btn = document.getElementById(btnId);
+        if (!inp || !btn) return;
+        btn.addEventListener('click', function(){
+            var showing = inp.type === 'text';
+            inp.type = showing ? 'password' : 'text';
+            btn.textContent = showing ? 'Show' : 'Hide';
+        });
     }
+
+    wireToggle('password', 'passwordToggle');
+    wireToggle('password_confirmation', 'confirmToggle');
 
 })();
 
@@ -3218,5 +3163,114 @@ and
 </script>
 
 
+
+<script>
+function checkPasswordStrength() {
+    var pw  = document.getElementById('password').value;
+    var len   = pw.length >= 8;
+    var upper = /[A-Z]/.test(pw);
+    var num   = /[0-9]/.test(pw);
+
+    function setReq(id, iconId, met) {
+        document.getElementById(iconId).textContent = met ? '✓' : '○';
+        document.getElementById(id).style.color = met ? '#118c1c' : '#6d786f';
+    }
+    setReq('req-len',   'req-len-icon',   len);
+    setReq('req-upper', 'req-upper-icon', upper);
+    setReq('req-num',   'req-num-icon',   num);
+
+    var valid = len && upper && num;
+    document.getElementById('password').setCustomValidity(
+        valid ? '' : 'Password must be at least 8 characters with one uppercase letter and one number.'
+    );
+    checkPasswordMatch();
+}
+
+function checkPasswordMatch() {
+    var pw  = document.getElementById('password');
+    var cpw = document.getElementById('password_confirmation');
+    var msg = document.getElementById('pw-match-msg');
+    if (cpw.value.length === 0) { msg.style.display='none'; return; }
+    if (pw.value !== cpw.value) {
+        msg.style.display = 'block';
+        cpw.setCustomValidity('Passwords do not match');
+    } else {
+        msg.style.display = 'none';
+        cpw.setCustomValidity('');
+    }
+}
+</script>
+
+<script>
+/* =========================================================
+   DEMO TESTING PANEL
+   ========================================================= */
+function loadDemoStatus() {
+    document.getElementById('demoTable').innerHTML = '<div style="color:#6d786f;font-size:13px">Loading…</div>';
+    fetch('/demo/nfs-status')
+        .then(function(r){ return r.json(); })
+        .then(function(data) {
+            var rows = '';
+            data.forEach(function(row) {
+                var numCell = row.nfs_reference
+                    ? '<td style="padding:10px 12px;font-family:monospace;font-size:13px;letter-spacing:0.5px;color:#ffd52a">' + row.nfs_reference + '</td>'
+                    : '<td style="padding:10px 12px;color:#555;font-style:italic;font-size:12px">No test number</td>';
+                var badge = row.in_use
+                    ? '<span style="padding:4px 10px;border-radius:6px;background:#fde8e8;color:#a00;font-size:11px;font-weight:800">In Use</span>'
+                    : '<span style="padding:4px 10px;border-radius:6px;background:#e8f5e9;color:#1b7e24;font-size:11px;font-weight:800">Free</span>';
+                var action = (row.in_use && row.nfs_reference)
+                    ? '<button onclick="clearDemo(\'' + row.nfs_reference + '\',this)" style="padding:6px 16px;background:#d50b0b;color:#fff;border:0;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer">Clear</button>'
+                    : '<span style="color:#ccc;font-size:13px">&mdash;</span>';
+                rows += '<tr style="border-bottom:1px solid #2a2a2a">'
+                    + '<td style="padding:10px 12px;font-weight:800;color:#e8f5e9">' + row.institution + '</td>'
+                    + numCell
+                    + '<td style="padding:10px 12px;color:#aaa">' + row.expected_name + '</td>'
+                    + '<td style="padding:10px 12px">' + badge + '</td>'
+                    + '<td style="padding:10px 12px">' + action + '</td>'
+                    + '</tr>';
+            });
+            document.getElementById('demoTable').innerHTML =
+                '<table style="width:100%;border-collapse:collapse">'
+                + '<thead><tr style="background:#222;border-bottom:2px solid #333">'
+                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Institution</th>'
+                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Account Number</th>'
+                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Expected Name</th>'
+                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Status</th>'
+                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Action</th>'
+                + '</tr></thead><tbody>' + rows + '</tbody></table>';
+        })
+        .catch(function() {
+            document.getElementById('demoTable').innerHTML = '<p style="color:#a00;font-size:13px">Failed to load.</p>';
+        });
+}
+
+function clearDemo(ref, btn) {
+    btn.textContent = 'Clearing…';
+    btn.disabled = true;
+    var token = document.querySelector('[name=_token]');
+    fetch('/demo/clear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token ? token.value : '' },
+        body: JSON.stringify({ nfs_reference: ref })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d) {
+        if (d.success) {
+            btn.textContent = '✓ Cleared';
+            btn.style.background = '#118c1c';
+            setTimeout(function(){ loadDemoStatus(); }, 1200);
+        } else {
+            btn.textContent = 'Error';
+            btn.style.background = '#888';
+            btn.disabled = false;
+        }
+    })
+    .catch(function() { btn.textContent = 'Error'; btn.disabled = false; });
+}
+
+document.getElementById('demoDetails').addEventListener('toggle', function() {
+    if (this.open) loadDemoStatus();
+});
+</script>
 </body>
 </html>
