@@ -2491,7 +2491,7 @@ and
                     id="firstName"
                     name="first_name"
                     type="text"
-                    value="{{ old('first_name', $draft['first_name'] ?? '') }}"
+                    value=""
                     required
                     autocomplete="given-name"
                 >
@@ -2510,7 +2510,7 @@ and
                     id="lastName"
                     name="last_name"
                     type="text"
-                    value="{{ old('last_name', $draft['last_name'] ?? '') }}"
+                    value=""
                     required
                     autocomplete="family-name"
                 >
@@ -2552,7 +2552,7 @@ and
                     id="mobile"
                     name="mobile"
                     type="tel"
-                    value="{{ old('mobile', $draft['mobile'] ?? '') }}"
+                    value=""
                     required
                     autocomplete="tel"
                 >
@@ -2574,9 +2574,9 @@ and
                     name="country"
                     required
                 >
-                    <option value="" disabled {{ old('country', $draft['country'] ?? '') === '' ? 'selected' : '' }}>Select country of residence…</option>
+                    <option value="" disabled selected>Select country of residence…</option>
                     @foreach($countries as $co)
-                    <option value="{{ $co->name }}" {{ old('country', $draft['country'] ?? '') === $co->name ? 'selected' : '' }}>{{ $co->flag_emoji }} {{ $co->name }}</option>
+                    <option value="{{ $co->name }}">{{ $co->flag_emoji }} {{ $co->name }}</option>
                     @endforeach
                 </select>
 
@@ -2595,7 +2595,7 @@ and
                     placeholder="Street, city, state / province"
                     required
                     style="resize:vertical;min-height:88px"
-                >{{ old('residential_address', $draft['residential_address'] ?? '') }}</textarea>
+                ></textarea>
 
             </div>
             </div>
@@ -2618,16 +2618,9 @@ and
                     id="accountType"
                     name="account_type"
                     required
-                ><option value="" disabled {{ old('account_type', $draft['account_type'] ?? '') === '' ? 'selected' : '' }}>Select account type…</option>
-
-
-                    <option {{ old('account_type', $draft['account_type'] ?? '') === 'Personal' ? 'selected' : '' }}>
-                        Personal
-                    </option>
-
-                    <option {{ old('account_type', $draft['account_type'] ?? '') === 'Business / Merchant' ? 'selected' : '' }}>
-                        Business / Merchant
-                    </option>
+                ><option value="" disabled selected>Select account type…</option>
+                    <option>Personal</option>
+                    <option>Business / Merchant</option>
 
                 </select>
 
