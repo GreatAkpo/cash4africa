@@ -1925,24 +1925,6 @@ body.otp-page{
 
 
 
-        <!-- TRUST DEVICE -->
-
-        <label class="otp-trust">
-
-            <input
-                type="checkbox"
-                name="trust_device"
-                checked
-            >
-
-            <span>
-                Trust this device after successful verification.
-            </span>
-
-        </label>
-
-
-
         <div class="otp-notice">
 
             <div class="otp-notice-icon">✉</div>
