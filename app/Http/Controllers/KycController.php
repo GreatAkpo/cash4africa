@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Helpers\C4A;
-use App\Models\{User, Customer, IdType, KycCase, KycDocument, Wallet, WalletBalance};
+use App\Models\{User, Customer, IdType, KycCase, KycDocument, KycLog, Wallet, WalletBalance};
 use App\Services\KazangService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -45,6 +45,8 @@ class KycController extends Controller {
         if (!$customer) return redirect('/signup');
 
         $isZm = $customer->country_code === 'ZM';
+
+        $kycLogData = ['country_code' => $customer->country_code ?? null];
 
         // ── Validation ───────────────────────────────────────────
         $rules = [
@@ -102,7 +104,24 @@ class KycController extends Controller {
                     'Could not retrieve account holder name from institution. Please check the account number.']);
             }
             $signupName = trim($customer->first_name . ' ' . $customer->last_name);
+            Log::info('KYC NFS verification', [
+                'product_id'  => $productId,
+                'nfs_reference' => $reference,
+                'nfs_name'    => $nfsName,
+                'signup_name' => $signupName,
+            ]);
+
+            $kycLogData['nfs_reference']    = $reference;
+            $kycLogData['nfs_name']         = $nfsName;
+            $kycLogData['signup_name']      = $signupName;
+            $kycLogData['name_matched']     = true;
+            $kycLogData['kazang_request']   = ['product_id' => $productId, 'reference' => $reference, 'type' => $isZamtel ? 'zamtel' : 'nfs'];
+            $kycLogData['kazang_response']  = $resp;
+
             if (!$kazang->nameMatches($signupName, $nfsName)) {
+                $kycLogData['name_matched'] = false;
+                $kycLogData['outcome']      = 'name_mismatch';
+                try { KycLog::create($kycLogData); } catch (\Throwable $e) {}
                 return back()->withErrors(['nfs_reference' =>
                     'Name on your account does not match your registered name. Please ensure your first and last name match exactly as registered with your institution.']);
             }
@@ -123,6 +142,8 @@ class KycController extends Controller {
                 file_put_contents($dir . '/' . $file, $binary, LOCK_EX);
                 $selfiePath = 'uploads/kyc/selfies/' . $file;
                 $selfieB64  = $selfieData;
+                Log::info('KYC selfie saved', ['selfie_path' => $selfiePath]);
+                $kycLogData['selfie_path'] = $selfiePath;
             }
         }
         if (!$selfiePath) {
@@ -146,6 +167,8 @@ class KycController extends Controller {
         // ── Government ID ────────────────────────────────────────
         $govIdFile = $request->file('government_id');
         $govIdPath = $govIdFile->store('uploads/kyc/docs', 'public');
+        Log::info('KYC govt ID saved', ['gov_id_path' => $govIdPath]);
+        $kycLogData['gov_id_path'] = $govIdPath;
         $govIdB64  = null;
         if (in_array(strtolower($govIdFile->getClientOriginalExtension()), ['jpg', 'jpeg', 'png'])) {
             $govIdBytes = file_get_contents(storage_path('app/public/' . $govIdPath));
@@ -164,8 +187,12 @@ class KycController extends Controller {
                 $faceData   = $faceResp->json();
                 $matched    = $faceData['matched']    ?? null;
                 $similarity = $faceData['similarity'] ?? 'n/a';
-                Log::error('Face compare result', ['matched' => $matched, 'similarity' => $similarity]);
+                Log::info('KYC face compare result', ['matched' => $matched, 'similarity' => $similarity]);
+                $kycLogData['face_matched']    = $matched;
+                $kycLogData['face_similarity'] = is_numeric($similarity) ? (float) $similarity : null;
                 if ($matched !== true) {
+                    $kycLogData['outcome'] = 'face_failed';
+                    try { KycLog::create($kycLogData); } catch (\Throwable $e) {}
                     return back()->withErrors(['selfie_data' =>
                         'We could not verify your face against your ID. Please retake your selfie or use a clearer ID image.']);
                 }
@@ -297,6 +324,10 @@ class KycController extends Controller {
             $wallet = Wallet::where('customer_id', $existingCustomer->id)->where('status', 'active')->first();
             session(['wallet_id' => $wallet?->id]);
         }
+
+        $kycLogData['customer_id'] = Auth::user()?->customer?->id;
+        $kycLogData['outcome']     = 'success';
+        try { KycLog::create($kycLogData); } catch (\Throwable $e) {}
 
         return redirect('/dashboard')->with('success', 'KYC verified. Your wallet is now active!');
     }
