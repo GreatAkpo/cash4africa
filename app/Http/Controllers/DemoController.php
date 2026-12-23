@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\DB;
 class DemoController extends Controller
 {
     private const TEST_ACCOUNTS = [
-        ['institution' => 'Zamtel', 'product_id' => 1665, 'nfs_reference' => '0750216868', 'expected_name' => 'aaa killian'],
-        ['institution' => 'Airtel', 'product_id' => 1642, 'nfs_reference' => '0971234567', 'expected_name' => 'TestFirst TestLast'],
-        ['institution' => 'MTN',    'product_id' => 1645, 'nfs_reference' => '0965000001', 'expected_name' => 'Test User'],
-        ['institution' => 'Zoona',  'product_id' => 1676, 'nfs_reference' => null,         'expected_name' => null],
+        ['institution' => 'Zamtel', 'product_id' => 1665, 'nfs_reference' => '0750216868', 'expected_first_name' => 'aaa',       'expected_last_name' => 'killian'],
+        ['institution' => 'Airtel', 'product_id' => 1642, 'nfs_reference' => '0971234567', 'expected_first_name' => 'TestFirst', 'expected_last_name' => 'TestLast'],
+        ['institution' => 'MTN',    'product_id' => 1645, 'nfs_reference' => '0965000001', 'expected_first_name' => 'Test',      'expected_last_name' => 'User'],
+        ['institution' => 'Zoona',  'product_id' => 1676, 'nfs_reference' => null,         'expected_first_name' => null,        'expected_last_name' => null],
     ];
 
     private const CLEARABLE = ['0750216868', '0971234567', '0965000001'];

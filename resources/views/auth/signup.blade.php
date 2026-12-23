@@ -3217,7 +3217,8 @@ function loadDemoStatus() {
                 rows += '<tr style="border-bottom:1px solid #2a2a2a">'
                     + '<td style="padding:10px 12px;font-weight:800;color:#e8f5e9">' + row.institution + '</td>'
                     + numCell
-                    + '<td style="padding:10px 12px;color:#aaa">' + row.expected_name + '</td>'
+                    + '<td style="padding:10px 12px;color:#aaa">' + (row.expected_first_name || '—') + '</td>'
+                    + '<td style="padding:10px 12px;color:#aaa">' + (row.expected_last_name  || '—') + '</td>'
                     + '<td style="padding:10px 12px">' + badge + '</td>'
                     + '<td style="padding:10px 12px">' + action + '</td>'
                     + '</tr>';
@@ -3227,7 +3228,8 @@ function loadDemoStatus() {
                 + '<thead><tr style="background:#222;border-bottom:2px solid #333">'
                 + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Institution</th>'
                 + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Account Number</th>'
-                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Expected Name</th>'
+                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">First Name</th>'
+                + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Last Name</th>'
                 + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Status</th>'
                 + '<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;color:#888;letter-spacing:0.4px">Action</th>'
                 + '</tr></thead><tbody>' + rows + '</tbody></table>';
