@@ -209,7 +209,7 @@ class KycController extends Controller {
                     $kycLogData['outcome'] = 'gov_id_unreadable';
                     try { KycLog::create($kycLogData); } catch (\Throwable $e) {}
                     return back()->withErrors(['government_id' =>
-                        'We could not see a clear face on this ID. Please try an ID with a clearer image.']);
+                        'No clear face was found in your ID image. Trying the same image again will not work. Please upload a clearer image where the face on the ID can be seen.']);
                 }
                 if ($matched !== true) {
                     $kycLogData['outcome'] = 'face_failed';

@@ -3608,11 +3608,15 @@ function setGovIdNotice(text, color, background) {
     el.style.color = color || '';
     el.style.background = background || '';
     el.hidden = !text;
+    document.getElementById('govIdInput').setCustomValidity('');
 }
 
 (function() {
     var input = document.getElementById('govIdInput');
     var latest = 0;
+    var checking = false;
+    var NO_FACE = 'No clear face was found in this image, so it was removed. Trying the same image again will not work. Please upload a clearer image where the face on the ID can be seen.';
+    var WAITING = 'Waiting for a clearer ID image. No face was found in the last one, so please upload a different image where the face can be seen.';
 
     var detectorReady = new Promise(function(resolve, reject) {
         var script = document.getElementById('faceApiScript');
@@ -3646,28 +3650,68 @@ function setGovIdNotice(text, color, background) {
         });
     }
 
-    // Advisory only: the server makes the real decision, so any failure here stays silent
+    async function detect(canvas) {
+        var faces = await faceapi.detectAllFaces(canvas,
+            new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.4 }));
+        return faces.some(function(f) { return Math.min(f.box.width, f.box.height) >= 40; });
+    }
+
+    async function hasFace(file) {
+        await detectorReady;
+        var canvas = await toCanvas(file);
+        if (await detect(canvas)) return true;
+        // Shrinking inside a border hides security lines printed over the portrait
+        var smaller = document.createElement('canvas');
+        smaller.width = canvas.width;
+        smaller.height = canvas.height;
+        smaller.getContext('2d').drawImage(canvas, 0, 0, canvas.width / 2, canvas.height / 2);
+        return detect(smaller);
+    }
+
+    function timeout(ms) {
+        return new Promise(function(resolve, reject) {
+            setTimeout(function() { reject(new Error('timed out')); }, ms);
+        });
+    }
+
     input.addEventListener('change', async function() {
         var run = ++latest;
-        setGovIdNotice('');
         var file = input.files[0];
+        checking = !!file;
+        setGovIdNotice(file ? 'Checking your ID photo…' : '', '#536057', '#f3f6f3');
         if (!file) return;
         try {
-            setGovIdNotice('Checking your ID photo…', '#536057', '#f3f6f3');
-            await detectorReady;
-            if (run !== latest) return;
-            var canvas = await toCanvas(file);
-            var faces = await faceapi.detectAllFaces(canvas,
-                new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.4 }));
+            var found = await Promise.race([hasFace(file), timeout(20000)]);
             if (run !== latest || input.files[0] !== file) return;
-            var found = faces.some(function(f) { return Math.min(f.box.width, f.box.height) >= 40; });
-            if (found) setGovIdNotice('✓ Face found on your ID', '#118c1c', '#eef8ef');
-            else setGovIdNotice('⚠ We can\'t see a clear face on this ID. Please try an ID with a clearer image.', '#b3261e', '#fff0f0');
+            checking = false;
+            if (found) {
+                setGovIdNotice('✓ Face found on your ID', '#118c1c', '#eef8ef');
+                return;
+            }
+            // Emptying this required field is what stops the form being submitted
+            input.value = '';
+            input.dispatchEvent(new Event('change'));
+            var box = input.closest('.kyc-upload');
+            box.style.borderColor = box.style.background = '';
+            updateGovIdLabel(document.getElementById('idType'));
+            setGovIdNotice('⚠ ' + WAITING, '#b3261e', '#fff0f0');
+            input.setCustomValidity(WAITING);
+            setTimeout(function() { alert(NO_FACE); }, 50);
         } catch (e) {
+            // The check itself failed, so let the customer continue; the server still verifies the ID
             console.warn('ID photo check unavailable', e);
-            if (run === latest) setGovIdNotice('');
+            if (run !== latest) return;
+            checking = false;
+            setGovIdNotice('');
         }
     });
+
+    document.addEventListener('submit', function(e) {
+        if (e.target.id !== 'kycForm' || !checking || !input.files.length) return;
+        e.preventDefault();
+        e.stopPropagation();
+        alert('We are still checking your ID photo. Please wait a moment and try again.');
+    }, true);
 })();
 </script>
 
