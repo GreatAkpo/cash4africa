@@ -2586,7 +2586,7 @@ body.kyc-page{
 
                 </div>
 
-                <p id="govIdNotice" role="status" hidden style="margin:8px 0 0;font-size:13px;font-weight:600"></p>
+                <p id="govIdNotice" role="status" hidden style="margin:10px 0 0;padding:12px 14px;border:1.5px solid;border-radius:12px;font-size:14px;font-weight:700"></p>
 
             </div>
 
@@ -3602,10 +3602,11 @@ function updateNfsRefLabel(sel) {
 
 <script src="{{ asset('assets/js/face-api-1.7.15.js') }}" async id="faceApiScript"></script>
 <script>
-function setGovIdNotice(text, color) {
+function setGovIdNotice(text, color, background) {
     var el = document.getElementById('govIdNotice');
     el.textContent = text;
     el.style.color = color || '';
+    el.style.background = background || '';
     el.hidden = !text;
 }
 
@@ -3618,7 +3619,11 @@ function setGovIdNotice(text, color) {
         if (window.faceapi) return resolve();
         script.addEventListener('load', resolve);
         script.addEventListener('error', reject);
-    }).then(function() {
+    }).then(async function() {
+        // Without an explicit fallback the library fails when WebGL is unavailable
+        var webgl = await faceapi.tf.setBackend('webgl').catch(function() { return false; });
+        if (!webgl) await faceapi.tf.setBackend('cpu');
+        await faceapi.tf.ready();
         return faceapi.nets.tinyFaceDetector.loadFromUri('{{ asset('assets/models') }}');
     });
     detectorReady.catch(function() {});
@@ -3648,17 +3653,18 @@ function setGovIdNotice(text, color) {
         var file = input.files[0];
         if (!file) return;
         try {
+            setGovIdNotice('Checking your ID photo…', '#536057', '#f3f6f3');
             await detectorReady;
             if (run !== latest) return;
-            setGovIdNotice('Checking your ID photo…', '#536057');
             var canvas = await toCanvas(file);
             var faces = await faceapi.detectAllFaces(canvas,
                 new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.4 }));
             if (run !== latest || input.files[0] !== file) return;
             var found = faces.some(function(f) { return Math.min(f.box.width, f.box.height) >= 40; });
-            if (found) setGovIdNotice('✓ Face found on your ID', '#118c1c');
-            else setGovIdNotice('⚠ We can\'t see a clear face on this ID. Please try an ID with a clearer image.', '#b3261e');
+            if (found) setGovIdNotice('✓ Face found on your ID', '#118c1c', '#eef8ef');
+            else setGovIdNotice('⚠ We can\'t see a clear face on this ID. Please try an ID with a clearer image.', '#b3261e', '#fff0f0');
         } catch (e) {
+            console.warn('ID photo check unavailable', e);
             if (run === latest) setGovIdNotice('');
         }
     });
