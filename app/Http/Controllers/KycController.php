@@ -205,6 +205,12 @@ class KycController extends Controller {
                 Log::info('KYC face compare result', ['matched' => $matched, 'similarity' => $similarity]);
                 $kycLogData['face_matched']    = $matched;
                 $kycLogData['face_similarity'] = is_numeric($similarity) ? (float) $similarity : null;
+                if (($faceData['detail'] ?? null) === 'No usable face in image1') {
+                    $kycLogData['outcome'] = 'gov_id_unreadable';
+                    try { KycLog::create($kycLogData); } catch (\Throwable $e) {}
+                    return back()->withErrors(['government_id' =>
+                        'We could not see a clear face on this ID. Please try an ID with a clearer image.']);
+                }
                 if ($matched !== true) {
                     $kycLogData['outcome'] = 'face_failed';
                     try { KycLog::create($kycLogData); } catch (\Throwable $e) {}

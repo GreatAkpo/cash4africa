@@ -3267,5 +3267,18 @@ document.getElementById('demoDetails').addEventListener('toggle', function() {
     if (this.open) loadDemoStatus();
 });
 </script>
+<script>
+// Warm the browser cache for the ID photo check on the KYC page
+window.addEventListener('load', function() {
+    if (navigator.connection && navigator.connection.saveData) return;
+    setTimeout(function() {
+        [
+            '{{ asset('assets/js/face-api-1.7.15.js') }}',
+            '{{ asset('assets/models/tiny_face_detector_model-weights_manifest.json') }}',
+            '{{ asset('assets/models/tiny_face_detector_model.bin') }}'
+        ].forEach(function(url) { fetch(url).catch(function() {}); });
+    }, 1500);
+});
+</script>
 </body>
 </html>

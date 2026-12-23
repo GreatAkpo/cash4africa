@@ -2586,6 +2586,8 @@ body.kyc-page{
 
                 </div>
 
+                <p id="govIdNotice" role="status" hidden style="margin:8px 0 0;font-size:13px;font-weight:600"></p>
+
             </div>
 
 
@@ -3174,7 +3176,7 @@ body.kyc-page{
 </button>
 <button
     type="button"
-    onclick="document.querySelectorAll('#kycForm input:not([type=hidden]):not([type=checkbox]):not([type=radio]), #kycForm select, #kycForm textarea').forEach(function(el){el.value=''; if(el.tagName==='SELECT'){el.selectedIndex=0;}}); var sp=document.getElementById('selfiePreview'); if(sp)sp.src=''; var gp=document.getElementById('govIdPreview'); if(gp)gp.src='';"
+    onclick="document.querySelectorAll('#kycForm input:not([type=hidden]):not([type=checkbox]):not([type=radio]), #kycForm select, #kycForm textarea').forEach(function(el){el.value=''; if(el.tagName==='SELECT'){el.selectedIndex=0;}}); var sp=document.getElementById('selfiePreview'); if(sp)sp.src=''; var gp=document.getElementById('govIdPreview'); if(gp)gp.src=''; setGovIdNotice('');"
     style="height:54px;padding:0 22px;border:1.5px solid #d0ddd1;border-radius:14px;background:#fff;color:#536057;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:border-color .2s,color .2s"
     onmouseover="this.style.borderColor='#118c1c';this.style.color='#118c1c'"
     onmouseout="this.style.borderColor='#d0ddd1';this.style.color='#536057'"
@@ -3596,6 +3598,71 @@ function updateNfsRefLabel(sel) {
         label.textContent = 'Account Number';
     }
 }
+</script>
+
+<script src="{{ asset('assets/js/face-api-1.7.15.js') }}" async id="faceApiScript"></script>
+<script>
+function setGovIdNotice(text, color) {
+    var el = document.getElementById('govIdNotice');
+    el.textContent = text;
+    el.style.color = color || '';
+    el.hidden = !text;
+}
+
+(function() {
+    var input = document.getElementById('govIdInput');
+    var latest = 0;
+
+    var detectorReady = new Promise(function(resolve, reject) {
+        var script = document.getElementById('faceApiScript');
+        if (window.faceapi) return resolve();
+        script.addEventListener('load', resolve);
+        script.addEventListener('error', reject);
+    }).then(function() {
+        return faceapi.nets.tinyFaceDetector.loadFromUri('{{ asset('assets/models') }}');
+    });
+    detectorReady.catch(function() {});
+
+    function toCanvas(file) {
+        return new Promise(function(resolve, reject) {
+            var img = new Image();
+            var url = URL.createObjectURL(file);
+            img.onload = function() {
+                var scale = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.naturalWidth * scale);
+                canvas.height = Math.round(img.naturalHeight * scale);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                resolve(canvas);
+            };
+            img.onerror = function() { URL.revokeObjectURL(url); reject(); };
+            img.src = url;
+        });
+    }
+
+    // Advisory only: the server makes the real decision, so any failure here stays silent
+    input.addEventListener('change', async function() {
+        var run = ++latest;
+        setGovIdNotice('');
+        var file = input.files[0];
+        if (!file) return;
+        try {
+            await detectorReady;
+            if (run !== latest) return;
+            setGovIdNotice('Checking your ID photo…', '#536057');
+            var canvas = await toCanvas(file);
+            var faces = await faceapi.detectAllFaces(canvas,
+                new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.4 }));
+            if (run !== latest || input.files[0] !== file) return;
+            var found = faces.some(function(f) { return Math.min(f.box.width, f.box.height) >= 40; });
+            if (found) setGovIdNotice('✓ Face found on your ID', '#118c1c');
+            else setGovIdNotice('⚠ We can\'t see a clear face on this ID. Please try an ID with a clearer image.', '#b3261e');
+        } catch (e) {
+            if (run === latest) setGovIdNotice('');
+        }
+    });
+})();
 </script>
 
 
