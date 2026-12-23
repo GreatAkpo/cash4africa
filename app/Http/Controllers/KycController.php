@@ -67,56 +67,71 @@ class KycController extends Controller {
 
         // ── NFS / Zamtel name match (Zambia only) ────────────────
         if ($isZm) {
-            $kazang    = new KazangService();
-            $uuid      = $kazang->auth();
-            if (!$uuid) {
-                return back()->withErrors(['nfs_institution' =>
-                    'Identity verification service is temporarily unavailable. Please try again shortly.']);
-            }
-
             $productId = (int) $request->input('nfs_institution');
             $reference = $request->input('nfs_reference');
             $isZamtel  = ($productId === 1665);
 
+            $kycLogData['nfs_reference']  = $reference;
+            $kycLogData['kazang_request'] = ['product_id' => $productId, 'reference' => $reference, 'type' => $isZamtel ? 'zamtel' : 'nfs'];
+
+            $kazang = new KazangService();
+            $uuid   = $kazang->auth();
+            if (!$uuid) {
+                $kycLogData['outcome'] = 'kazang_auth_failed';
+                try { KycLog::create($kycLogData); } catch (\Throwable $e) { Log::error('KycLog save failed', ['err' => $e->getMessage()]); }
+                return back()->withErrors(['nfs_institution' =>
+                    'Identity verification service is temporarily unavailable. Please try again shortly.']);
+            }
+
             // Uniqueness check — reject if already registered
             $alreadyUsed = \App\Models\Customer::where('nfs_reference', $reference)->exists();
             if ($alreadyUsed) {
+                $kycLogData['outcome'] = 'already_registered';
+                try { KycLog::create($kycLogData); } catch (\Throwable $e) { Log::error('KycLog save failed', ['err' => $e->getMessage()]); }
                 return back()->withErrors(['nfs_reference' =>
                     'This mobile/account number is already registered to another wallet.']);
             }
 
             if ($isZamtel) {
                 $resp = $kazang->zamtelStep1($uuid, $reference);
+                $kycLogData['kazang_response'] = $resp ?: [];
                 if (empty($resp) || ($resp['response_code'] ?? '1') !== '0') {
-                    return back()->withErrors(['nfs_reference' => 'Failed to verify Mobile/Account Number.']);
+                    $kycLogData['outcome'] = 'nfs_failed';
+                    try { KycLog::create($kycLogData); } catch (\Throwable $e) { Log::error('KycLog save failed', ['err' => $e->getMessage()]); }
+                    $msg = !empty($resp['response_message']) ? preg_replace('/\s+/', ' ', $resp['response_message']) : 'Failed to verify Mobile/Account Number.';
+                    return back()->withErrors(['nfs_reference' => $msg]);
                 }
                 $nfsName = $kazang->extractZamtelName($resp);
             } else {
                 $resp = $kazang->nfsCashInStep1($uuid, $productId, $reference);
+                $kycLogData['kazang_response'] = $resp ?: [];
                 if (empty($resp) || ($resp['response_code'] ?? '1') !== '0') {
-                    return back()->withErrors(['nfs_reference' => 'Failed to verify Mobile/Account Number.']);
+                    $kycLogData['outcome'] = 'nfs_failed';
+                    try { KycLog::create($kycLogData); } catch (\Throwable $e) { Log::error('KycLog save failed', ['err' => $e->getMessage()]); }
+                    $msg = !empty($resp['response_message']) ? preg_replace('/\s+/', ' ', $resp['response_message']) : 'Failed to verify Mobile/Account Number.';
+                    return back()->withErrors(['nfs_reference' => $msg]);
                 }
                 $nfsName = $kazang->extractNfsName($resp);
             }
 
             if (!$nfsName) {
+                $kycLogData['outcome'] = 'nfs_name_missing';
+                try { KycLog::create($kycLogData); } catch (\Throwable $e) { Log::error('KycLog save failed', ['err' => $e->getMessage()]); }
                 return back()->withErrors(['nfs_reference' =>
                     'Could not retrieve account holder name from institution. Please check the account number.']);
             }
-            $signupName = trim($customer->first_name . ' ' . $customer->last_name);
-            Log::info('KYC NFS verification', [
-                'product_id'  => $productId,
-                'nfs_reference' => $reference,
-                'nfs_name'    => $nfsName,
-                'signup_name' => $signupName,
-            ]);
 
-            $kycLogData['nfs_reference']    = $reference;
-            $kycLogData['nfs_name']         = $nfsName;
-            $kycLogData['signup_name']      = $signupName;
-            $kycLogData['name_matched']     = true;
-            $kycLogData['kazang_request']   = ['product_id' => $productId, 'reference' => $reference, 'type' => $isZamtel ? 'zamtel' : 'nfs'];
-            $kycLogData['kazang_response']  = $resp;
+            $signupName = trim($customer->first_name . ' ' . $customer->last_name);
+            $kycLogData['nfs_name']    = $nfsName;
+            $kycLogData['signup_name'] = $signupName;
+            $kycLogData['name_matched'] = true;
+
+            Log::info('KYC NFS verification', [
+                'product_id'    => $productId,
+                'nfs_reference' => $reference,
+                'nfs_name'      => $nfsName,
+                'signup_name'   => $signupName,
+            ]);
 
             if (!$kazang->nameMatches($signupName, $nfsName)) {
                 $kycLogData['name_matched'] = false;
